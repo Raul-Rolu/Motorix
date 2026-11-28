@@ -29,8 +29,8 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `03-migraciones-tidb.txt`, `esquema-tidb.json` | Migraciones y firma del esquema en TiDB | T029 | Verificado el 2026-11-28 en TiDB 8.5.3: 23 migraciones (016, 017 y 020 con variante), segunda corrida con 0, 47 de 47 restricciones se cumplen |
 | `04-pruebas-tidb.txt` | Comparación de esquemas y suites en TiDB | T030 | Verificado el 2026-11-28: esquemas equivalentes; 12 suites y 246 pruebas |
 | `05-restricciones-tidb.md` | Llaves foráneas y `CHECK` que se cumplen | T031 | Verificado: 35 llaves foráneas y 12 `CHECK` |
-| `06-suite-tramo2.txt` | Suite del servidor tras el tramo 2 | T049 | Pendiente |
-| `07-api-local.txt` | Arranque, CORS, límite de intentos y salud, en local | T050 | Pendiente |
+| `06-suite-tramo2.txt` | Suite del servidor tras el tramo 2 y corrección de dependencias | T049 | Verificado: 123 suites y 1465 pruebas; `npm audit` sin vulnerabilidades |
+| `07-api-local.txt` | Arranque, CORS, límite de intentos y salud, en local | T050 | Verificado el 2026-11-28: pasos 2.2 a 2.6 |
 | `afirmaciones-textos.md` | Cada afirmación de los textos legales con su comprobación | T056 | Pendiente |
 | `08-textos.txt` | Pruebas de los textos y de la página del aviso | T059 | Pendiente |
 | `09-suite-web.txt` | Análisis y pruebas del cliente, incluidas las de navegador | T072 | Pendiente |

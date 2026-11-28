@@ -1,0 +1,63 @@
+COMPROBACIONES DE LA API EN LOCAL (T050), 2026-11-28
+Base: motorix_test en MySQL local.
+
+== 2.2 Arranque con un JWT_SECRET débil: no arranca ==
+No se puede arrancar el servidor:
+- JWT_SECRET debe tener 32 caracteres o más.
+
+== 2.3 Arranque contra motorix_test con CORS_ORIGIN=http://localhost:5000 (salida pegada por el usuario) ==
+API de Motorix escuchando en el puerto 3000
+Base de datos: motorix_test en localhost:3306 | TLS: no | Desfase horario: -06:00
+Bitácora: tabla audit_log disponible.
+
+== 2.3 Salud: GET /api/health ==
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 57
+ETag: W/"39-4RRCpqdbZ0n2843pdYli5S4/9YI"
+Date: Sat, 28 Nov 2026 21:28:18 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"servicio":"motorix-api","estado":"ok","baseDatos":"ok"}
+
+== 2.4 Preflight desde el origen permitido (http://localhost:5000) ==
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:5000
+Vary: Origin
+Access-Control-Expose-Headers: Content-Disposition
+Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: Authorization, Content-Type
+Access-Control-Max-Age: 600
+Date: Sat, 28 Nov 2026 21:33:30 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+== 2.5 Límite de intentos: 11 peticiones de acceso seguidas y el cuerpo de la siguiente ==
+400
+400
+400
+400
+400
+400
+400
+400
+400
+400
+429
+{"error":{"codigo":"DEMASIADOS_INTENTOS","mensaje":"Demasiados intentos fallidos. Espere 15 minutos y vuelva a intentar."}}
+
+== 2.6 Salud sin acceso a la base (servidor reiniciado con DB_PORT=1; el arranque lo confirmó el usuario) ==
+HTTP/1.1 503 Service Unavailable
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 67
+ETag: W/"43-2A0xvYlPTiLhHQ+SSX0CMN1nw+A"
+Date: Sat, 28 Nov 2026 21:36:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"servicio":"motorix-api","estado":"degradado","baseDatos":"error"}

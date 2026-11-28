@@ -22,7 +22,10 @@ import {
 } from '../helpers/db-test.js';
 import { getPool } from '../../config/db.js';
 
-const app = crearApp();
+// Esta suite envía a propósito decenas de cargas al inicio de sesión desde un mismo
+// origen: el límite de intentos (009, FR-013) se amplía SOLO aquí para comprobar la
+// protección contra inyección; en producción no hay forma de configurarlo.
+const app = crearApp({ limiteIntentos: { max: 1000 } });
 
 beforeAll(async () => {
   await prepararBaseDePruebas();

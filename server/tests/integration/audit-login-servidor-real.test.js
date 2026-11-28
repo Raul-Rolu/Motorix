@@ -6,6 +6,7 @@
 // servidor mal configurado (base distinta, migración 022 sin aplicar) se detecta
 // al arrancar y no en silencio. Corre SOLO contra `motorix_test`.
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcrypt';
@@ -19,6 +20,8 @@ import { getPool } from '../../config/db.js';
 
 const directorioServidor = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const puerto = 3100 + Math.floor(Math.random() * 800);
+// El servidor exige un secreto de 32 caracteres o más (009, FR-016): se genera aquí.
+const secretoDePrueba = randomBytes(32).toString('hex');
 
 let proceso = null;
 let salida = '';
@@ -30,7 +33,13 @@ function arrancarServidor(entorno = {}) {
   errores = '';
   proceso = spawn(process.execPath, ['server.js'], {
     cwd: directorioServidor,
-    env: { ...process.env, DB_NAME: nombreBasePruebas(), PORT: String(puerto), ...entorno },
+    env: {
+      ...process.env,
+      JWT_SECRET: secretoDePrueba,
+      DB_NAME: nombreBasePruebas(),
+      PORT: String(puerto),
+      ...entorno,
+    },
   });
   proceso.stdout.on('data', (trozo) => {
     salida += trozo.toString();

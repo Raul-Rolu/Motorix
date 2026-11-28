@@ -97,7 +97,7 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 
 **Punto de control**: US1 funciona y se prueba por sí sola.
 
-- [ ] T036 [US1] USUARIO: revisar `git status` (sin archivos `.env`), hacer commit del tramo 1 y confirmar la compuerta en `docs/evidencias/sprint-9-despliegue/README.md`
+- [X] T036 [US1] USUARIO: revisar `git status` (sin archivos `.env`), hacer commit del tramo 1 y confirmar la compuerta en `docs/evidencias/sprint-9-despliegue/README.md`
 
 ---
 
@@ -109,22 +109,22 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 
 ### Pruebas de US2 (escribirlas primero)
 
-- [ ] T037 [P] [US2] Prueba unitaria en `server/tests/unit/env-check.test.js`: rechaza `JWT_SECRET` ausente, de menos de 32 caracteres o igual al valor de ejemplo; `TRUST_PROXY` entero de 0 a 5; ningún mensaje muestra valores (FR-016)
-- [ ] T038 [P] [US2] Prueba de contrato en `server/tests/contract/cors.contract.test.js`: origen permitido con `Access-Control-Allow-Origin`, `Vary: Origin` y exposición de `Content-Disposition`; preflight 204 con métodos `GET, POST, PUT, PATCH, DELETE, OPTIONS`, cabeceras `Authorization, Content-Type` y `Max-Age` 600; origen ajeno o sin configurar sin cabeceras CORS; peticiones sin `Origin` sin cambios (FR-011)
-- [ ] T039 [P] [US2] Prueba de contrato en `server/tests/contract/rate-limit.contract.test.js`: tras 10 respuestas 4xx en 15 minutos la siguiente da 429 `DEMASIADOS_INTENTOS`; contador compartido entre `login` y `change-password`; los correctos no cuentan; otro origen entra; con `TRUST_PROXY=0` una cabecera `X-Forwarded-For` falsa no cambia el origen; los rechazos no escriben en `audit_log` ni revelan si la cuenta existe (FR-012, FR-013, FR-014)
-- [ ] T040 [P] [US2] Prueba de contrato en `server/tests/contract/health.contract.test.js`: 200 con `estado: "ok"`; 503 con `estado: "degradado"` y `baseDatos: "error"` si la base falla o tarda más de 3 s; `LOG_CLIENT_IP=true` registra la IP sin cambiar la respuesta (FR-015)
-- [ ] T041 [P] [US2] Prueba de integración en `server/tests/integration/startup-validation.test.js`: `server.js` termina con código distinto de 0 ante un secreto débil; ajustar `server/tests/integration/audit-login-servidor-real.test.js` para entregar al proceso un secreto de prueba válido generado al ejecutarse (FR-016)
+- [X] T037 [P] [US2] Prueba unitaria en `server/tests/unit/env-check.test.js`: rechaza `JWT_SECRET` ausente, de menos de 32 caracteres o igual al valor de ejemplo; `TRUST_PROXY` entero de 0 a 5; ningún mensaje muestra valores (FR-016)
+- [X] T038 [P] [US2] Prueba de contrato en `server/tests/contract/cors.contract.test.js`: origen permitido con `Access-Control-Allow-Origin`, `Vary: Origin` y exposición de `Content-Disposition`; preflight 204 con métodos `GET, POST, PUT, PATCH, DELETE, OPTIONS`, cabeceras `Authorization, Content-Type` y `Max-Age` 600; origen ajeno o sin configurar sin cabeceras CORS; peticiones sin `Origin` sin cambios (FR-011)
+- [X] T039 [P] [US2] Prueba de contrato en `server/tests/contract/rate-limit.contract.test.js`: tras 10 respuestas 4xx en 15 minutos la siguiente da 429 `DEMASIADOS_INTENTOS`; contador compartido entre `login` y `change-password`; los correctos no cuentan; otro origen entra; con `TRUST_PROXY=0` una cabecera `X-Forwarded-For` falsa no cambia el origen; los rechazos no escriben en `audit_log` ni revelan si la cuenta existe (FR-012, FR-013, FR-014)
+- [X] T040 [P] [US2] Prueba de contrato en `server/tests/contract/health.contract.test.js`: 200 con `estado: "ok"`; 503 con `estado: "degradado"` y `baseDatos: "error"` si la base falla o tarda más de 3 s; `LOG_CLIENT_IP=true` registra la IP sin cambiar la respuesta (FR-015)
+- [X] T041 [P] [US2] Prueba de integración en `server/tests/integration/startup-validation.test.js`: `server.js` termina con código distinto de 0 ante un secreto débil; ajustar `server/tests/integration/audit-login-servidor-real.test.js` para entregar al proceso un secreto de prueba válido generado al ejecutarse (FR-016)
 
 ### Implementación de US2
 
-- [ ] T042 [US2] Instalar `express-rate-limit@^8.7.5` y declarar `"engines": { "node": ">=24.0.0 <26.0.0" }` en `server/package.json` y `server/package-lock.json` (FR-003, FR-017)
-- [ ] T043 [P] [US2] Crear `server/utils/env-check.js` con las reglas de `JWT_SECRET` y `TRUST_PROXY`
-- [ ] T044 [P] [US2] Crear `server/middlewares/cors.js` propio, con orígenes exactos de `CORS_ORIGIN` separados por coma y sin `/` final (R-08)
-- [ ] T045 [P] [US2] Crear `server/middlewares/rate-limit.js` (fábrica: 10 fallos, 15 minutos, cuentan solo 4xx) y agregar `demasiadosIntentos` en `server/utils/errors.js` con el mensaje «Demasiados intentos fallidos. Espere 15 minutos y vuelva a intentar.»
-- [ ] T046 [US2] Integrar en `server/app.js`: `trust proxy` desde `TRUST_PROXY`, CORS antes de las rutas, un limitador por instancia en `/api/auth/login` y `/api/auth/change-password`, opciones de `crearApp()` solo para pruebas, salud 503 con límite de 3 s y registro temporal de IP (R-10, R-11)
-- [ ] T047 [US2] Validar el entorno antes de escuchar y ampliar el diagnóstico (base, TLS, desfase) en `server/server.js`
-- [ ] T048 [P] [US2] Documentar en `server/.env.example` `DB_SSL`, `TZ`, `CORS_ORIGIN`, `TRUST_PROXY`, `LOG_CLIENT_IP` y las tres `DEMO_*` sin valores secretos
-- [ ] T049 [US2] Ejecutar `npm.cmd test` completo; si una suite supera el límite de intentos, ajustar solo su `crearApp()`; guardar `docs/evidencias/sprint-9-despliegue/06-suite-tramo2.txt`
+- [X] T042 [US2] Instalar `express-rate-limit@^8.7.5` y declarar `"engines": { "node": ">=24.0.0 <26.0.0" }` en `server/package.json` y `server/package-lock.json` (FR-003, FR-017)
+- [X] T043 [P] [US2] Crear `server/utils/env-check.js` con las reglas de `JWT_SECRET` y `TRUST_PROXY`
+- [X] T044 [P] [US2] Crear `server/middlewares/cors.js` propio, con orígenes exactos de `CORS_ORIGIN` separados por coma y sin `/` final (R-08)
+- [X] T045 [P] [US2] Crear `server/middlewares/rate-limit.js` (fábrica: 10 fallos, 15 minutos, cuentan solo 4xx) y agregar `demasiadosIntentos` en `server/utils/errors.js` con el mensaje «Demasiados intentos fallidos. Espere 15 minutos y vuelva a intentar.»
+- [X] T046 [US2] Integrar en `server/app.js`: `trust proxy` desde `TRUST_PROXY`, CORS antes de las rutas, un limitador por instancia en `/api/auth/login` y `/api/auth/change-password`, opciones de `crearApp()` solo para pruebas, salud 503 con límite de 3 s y registro temporal de IP (R-10, R-11)
+- [X] T047 [US2] Validar el entorno antes de escuchar y ampliar el diagnóstico (base, TLS, desfase) en `server/server.js`
+- [X] T048 [P] [US2] Documentar en `server/.env.example` `DB_SSL`, `TZ`, `CORS_ORIGIN`, `TRUST_PROXY`, `LOG_CLIENT_IP` y las tres `DEMO_*` sin valores secretos
+- [X] T049 [US2] Ejecutar `npm.cmd test` completo; si una suite supera el límite de intentos, ajustar solo su `crearApp()`; guardar `docs/evidencias/sprint-9-despliegue/06-suite-tramo2.txt`
 - [ ] T050 [US2] USUARIO: ejecutar los pasos 2.2 a 2.6 de `quickstart.md` (uno por vez), guardar `docs/evidencias/sprint-9-despliegue/07-api-local.txt` y hacer commit del tramo 2
 
 **Punto de control**: US1 y US2 funcionan.
