@@ -24,11 +24,11 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 |---|---|---|---|
 | `00-linea-base.txt` | Pruebas del servidor y del cliente antes de cambiar código | T005 | Verificado: 109 suites y 1329 pruebas; cliente 351 |
 | `01-enmienda.md` | Aprobación de la enmienda de la constitución | T010 | Registrada: filas 1 a 12, 2026-11-28 |
-| `02-suite-tramo1.txt` | Suite del servidor tras el tramo 1 | T027 | Pendiente |
-| `esquema-local.json` | Firma del esquema en MySQL local | T028 | Pendiente |
-| `03-migraciones-tidb.txt`, `esquema-tidb.json` | Migraciones y firma del esquema en TiDB | T029 | Pendiente |
-| `04-pruebas-tidb.txt` | Comparación de esquemas y suites en TiDB | T030 | Pendiente |
-| `05-restricciones-tidb.md` | Llaves foráneas y `CHECK` que se cumplen | T031 | Pendiente |
+| `02-suite-tramo1.txt` | Suite del servidor tras el tramo 1 | T027, T032 a T035 | Verificado: 118 suites y 1422 pruebas (con zona horaria y pool) |
+| `esquema-local.json` | Firma del esquema en MySQL local | T028 | Verificado: 23 migraciones, 22 tablas, 35 llaves foráneas, 12 `CHECK` |
+| `03-migraciones-tidb.txt`, `esquema-tidb.json` | Migraciones y firma del esquema en TiDB | T029 | Verificado el 2026-11-28 en TiDB 8.5.3: 23 migraciones (016, 017 y 020 con variante), segunda corrida con 0, 47 de 47 restricciones se cumplen |
+| `04-pruebas-tidb.txt` | Comparación de esquemas y suites en TiDB | T030 | Verificado el 2026-11-28: esquemas equivalentes; 12 suites y 246 pruebas |
+| `05-restricciones-tidb.md` | Llaves foráneas y `CHECK` que se cumplen | T031 | Verificado: 35 llaves foráneas y 12 `CHECK` |
 | `06-suite-tramo2.txt` | Suite del servidor tras el tramo 2 | T049 | Pendiente |
 | `07-api-local.txt` | Arranque, CORS, límite de intentos y salud, en local | T050 | Pendiente |
 | `afirmaciones-textos.md` | Cada afirmación de los textos legales con su comprobación | T056 | Pendiente |
@@ -47,6 +47,12 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `19-lectura-final.txt` | Comprobaciones de lectura tras la carga final | T104 | Pendiente |
 | `deuda-tecnica.md` | Deuda con su riesgo; pagos digitales simulados | T101 | Pendiente |
 | `criterios-exito.md` | SC-001 a SC-012 con su evidencia y estado real | T107 | Pendiente |
+
+## Compuertas
+
+| Compuerta | Estado |
+|---|---|
+| Tramo 1: las 23 migraciones pasan en TiDB | **Superada el 2026-11-28**: TiDB 8.5.3, 47 de 47 restricciones y 12 suites (246 pruebas) |
 
 ## Direcciones públicas
 

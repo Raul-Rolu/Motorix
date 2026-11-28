@@ -1,0 +1,2571 @@
+{
+  "servidor": {
+    "version": "9.6.0",
+    "tidb": false,
+    "checksEnforced": true,
+    "tls": null
+  },
+  "migraciones": [
+    "001_create_users.sql",
+    "002_create_clients.sql",
+    "003_create_vehicles.sql",
+    "004_create_schema_migrations.sql",
+    "005_create_appointments.sql",
+    "006_create_service_orders.sql",
+    "007_create_order_services.sql",
+    "008_create_order_labor.sql",
+    "009_create_order_entries.sql",
+    "010_create_parts.sql",
+    "011_create_inventory_movements.sql",
+    "012_create_maintenance_plans.sql",
+    "013_create_order_parts.sql",
+    "014_create_payments.sql",
+    "015_create_tickets.sql",
+    "016_add_part_prices.sql",
+    "017_part_purchase_price_stale.sql",
+    "018_notifications_status_changed.sql",
+    "019_create_settings.sql",
+    "020_create_service_types.sql",
+    "021_tickets_shop_snapshot.sql",
+    "022_create_audit_log.sql",
+    "023_create_terms.sql"
+  ],
+  "esquema": {
+    "tablas": {
+      "appointments": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "appointment_date": {
+            "tipo": "date",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "appointment_time": {
+            "tipo": "time",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "cancellation_reason": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "client_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "reason": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "status": {
+            "tipo": "enum('PROGRAMADA','COMPLETADA','CANCELADA')",
+            "nulable": false,
+            "defecto": "PROGRAMADA",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          },
+          "vehicle_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_appointments_creator",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "idx_appointments_client",
+            "unico": false,
+            "columnas": [
+              "client_id"
+            ]
+          },
+          {
+            "nombre": "idx_appointments_date",
+            "unico": false,
+            "columnas": [
+              "appointment_date"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_appointments_slot",
+            "unico": true,
+            "columnas": [
+              "vehicle_id",
+              "appointment_date",
+              "appointment_time"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_appointments_client",
+            "columnas": [
+              "client_id"
+            ],
+            "referencia": "clients",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_appointments_creator",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_appointments_vehicle",
+            "columnas": [
+              "vehicle_id"
+            ],
+            "referencia": "vehicles",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "audit_log": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "action": {
+            "tipo": "varchar(40)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "detail": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "entity_id": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "entity_type": {
+            "tipo": "varchar(30)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "user_id": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "idx_audit_action",
+            "unico": false,
+            "columnas": [
+              "action",
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "idx_audit_created",
+            "unico": false,
+            "columnas": [
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "idx_audit_user",
+            "unico": false,
+            "columnas": [
+              "user_id",
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_audit_log_user",
+            "columnas": [
+              "user_id"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "client_notices": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "client_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "fact_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "note": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "notice_type": {
+            "tipo": "enum('ORDEN_TERMINADA','CITA_MANANA','MANTENIMIENTO')",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "notified_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "notified_by": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_client_notices_user",
+            "unico": false,
+            "columnas": [
+              "notified_by"
+            ]
+          },
+          {
+            "nombre": "idx_client_notices_client",
+            "unico": false,
+            "columnas": [
+              "client_id"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_client_notice_fact",
+            "unico": true,
+            "columnas": [
+              "notice_type",
+              "fact_id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_client_notices_client",
+            "columnas": [
+              "client_id"
+            ],
+            "referencia": "clients",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_client_notices_user",
+            "columnas": [
+              "notified_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "clients": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "active": {
+            "tipo": "tinyint",
+            "nulable": false,
+            "defecto": "1",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "email": {
+            "tipo": "varchar(100)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "full_name": {
+            "tipo": "varchar(100)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "notes": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "phone": {
+            "tipo": "varchar(20)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [],
+        "checks": []
+      },
+      "inventory_movements": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "movement_type": {
+            "tipo": "enum('IN','OUT','ADJUSTMENT')",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "part_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "quantity": {
+            "tipo": "int",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "reason": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_mov_creator",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "fk_mov_order",
+            "unico": false,
+            "columnas": [
+              "order_id"
+            ]
+          },
+          {
+            "nombre": "idx_mov_part",
+            "unico": false,
+            "columnas": [
+              "part_id",
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_mov_creator",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_mov_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_mov_part",
+            "columnas": [
+              "part_id"
+            ],
+            "referencia": "parts",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": [
+          "ck_mov_quantity"
+        ]
+      },
+      "maintenance_plans": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "cancellation_reason": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "cancelled_at": {
+            "tipo": "datetime",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "cancelled_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "completed_at": {
+            "tipo": "datetime",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "completed_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "description": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "status": {
+            "tipo": "enum('PENDING','COMPLETED','CANCELLED')",
+            "nulable": false,
+            "defecto": "PENDING",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "target_date": {
+            "tipo": "date",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "target_mileage": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          },
+          "vehicle_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_maint_canceller",
+            "unico": false,
+            "columnas": [
+              "cancelled_by"
+            ]
+          },
+          {
+            "nombre": "fk_maint_completer",
+            "unico": false,
+            "columnas": [
+              "completed_by"
+            ]
+          },
+          {
+            "nombre": "fk_maint_creator",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "idx_maint_status_date",
+            "unico": false,
+            "columnas": [
+              "status",
+              "target_date"
+            ]
+          },
+          {
+            "nombre": "idx_maint_vehicle",
+            "unico": false,
+            "columnas": [
+              "vehicle_id",
+              "status"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_maint_canceller",
+            "columnas": [
+              "cancelled_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_maint_completer",
+            "columnas": [
+              "completed_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_maint_creator",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_maint_vehicle",
+            "columnas": [
+              "vehicle_id"
+            ],
+            "referencia": "vehicles",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": [
+          "ck_maint_threshold"
+        ]
+      },
+      "notification_reads": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "notification_key": {
+            "tipo": "varchar(80)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "read_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "user_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_notification_read",
+            "unico": true,
+            "columnas": [
+              "user_id",
+              "notification_key"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_notification_reads_user",
+            "columnas": [
+              "user_id"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "order_entries": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "content": {
+            "tipo": "text",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "entry_type": {
+            "tipo": "enum('DIAGNOSTIC','OBSERVATION','RECOMMENDATION')",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_order_entries_author",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "idx_order_entries_order",
+            "unico": false,
+            "columnas": [
+              "order_id",
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_order_entries_author",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_order_entries_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "order_labor": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "amount": {
+            "tipo": "decimal(10,2)",
+            "nulable": false,
+            "defecto": "0",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "description": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "idx_order_labor_order",
+            "unico": false,
+            "columnas": [
+              "order_id"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_order_labor_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": [
+          "ck_order_labor_amount"
+        ]
+      },
+      "order_parts": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "part_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "quantity": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "unit_price": {
+            "tipo": "decimal(10,2)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_op_creator",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "fk_op_part",
+            "unico": false,
+            "columnas": [
+              "part_id"
+            ]
+          },
+          {
+            "nombre": "idx_op_order",
+            "unico": false,
+            "columnas": [
+              "order_id",
+              "part_id"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_op_creator",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_op_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_op_part",
+            "columnas": [
+              "part_id"
+            ],
+            "referencia": "parts",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": [
+          "ck_op_unit_price"
+        ]
+      },
+      "order_services": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "amount": {
+            "tipo": "decimal(10,2)",
+            "nulable": false,
+            "defecto": "0",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "description": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "service_type_id": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "idx_order_services_order",
+            "unico": false,
+            "columnas": [
+              "order_id"
+            ]
+          },
+          {
+            "nombre": "idx_order_services_type",
+            "unico": false,
+            "columnas": [
+              "service_type_id"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_order_services_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_order_services_type",
+            "columnas": [
+              "service_type_id"
+            ],
+            "referencia": "service_types",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": [
+          "ck_order_services_amount"
+        ]
+      },
+      "parts": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "brand": {
+            "tipo": "varchar(50)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "category": {
+            "tipo": "enum('FRENOS','MOTOR','SUSPENSION','ELECTRICO','TRANSMISION','CLIMA','NEUMATICOS','LUBRICANTES','OTRO')",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "code": {
+            "tipo": "varchar(50)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "is_active": {
+            "tipo": "tinyint",
+            "nulable": false,
+            "defecto": "1",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "min_stock": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": "0",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "name": {
+            "tipo": "varchar(100)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "purchase_price": {
+            "tipo": "decimal(10,2)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "sale_price": {
+            "tipo": "decimal(10,2)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "stock": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": "0",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_part_code",
+            "unico": true,
+            "columnas": [
+              "code"
+            ]
+          }
+        ],
+        "llavesForaneas": [],
+        "checks": [
+          "ck_part_purchase_price",
+          "ck_part_sale_price",
+          "ck_part_sale_price_max"
+        ]
+      },
+      "payments": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "amount": {
+            "tipo": "decimal(10,2)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "external_reference": {
+            "tipo": "varchar(64)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "method": {
+            "tipo": "enum('CASH','CARD','TRANSFER','MERCADO_PAGO')",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "status": {
+            "tipo": "enum('PENDING','COMPLETED','EXPIRED','STALE')",
+            "nulable": false,
+            "defecto": "COMPLETED",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_payments_creator",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "idx_payments_order",
+            "unico": false,
+            "columnas": [
+              "order_id",
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "idx_payments_status",
+            "unico": false,
+            "columnas": [
+              "status",
+              "created_at"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_payments_creator",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_payments_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "schema_migrations": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "applied_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "filename": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "filename",
+            "unico": true,
+            "columnas": [
+              "filename"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [],
+        "checks": []
+      },
+      "service_orders": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "cancellation_reason": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "client_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "mechanic_id": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "mileage_correction": {
+            "tipo": "tinyint",
+            "nulable": false,
+            "defecto": "0",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "mileage_entry": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "notes": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "previous_state": {
+            "tipo": "varchar(20)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "reason": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "status": {
+            "tipo": "enum('RECIBIDO','DIAGNOSTICO','EN_REPARACION','ESPERANDO_REFACCION','TERMINADO','ENTREGADO','CANCELADA')",
+            "nulable": false,
+            "defecto": "RECIBIDO",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "status_changed_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          },
+          "vehicle_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_orders_client",
+            "unico": false,
+            "columnas": [
+              "client_id"
+            ]
+          },
+          {
+            "nombre": "fk_orders_creator",
+            "unico": false,
+            "columnas": [
+              "created_by"
+            ]
+          },
+          {
+            "nombre": "idx_orders_mechanic",
+            "unico": false,
+            "columnas": [
+              "mechanic_id",
+              "status"
+            ]
+          },
+          {
+            "nombre": "idx_orders_status",
+            "unico": false,
+            "columnas": [
+              "status"
+            ]
+          },
+          {
+            "nombre": "idx_orders_status_changed",
+            "unico": false,
+            "columnas": [
+              "status",
+              "status_changed_at"
+            ]
+          },
+          {
+            "nombre": "idx_orders_vehicle",
+            "unico": false,
+            "columnas": [
+              "vehicle_id"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_orders_client",
+            "columnas": [
+              "client_id"
+            ],
+            "referencia": "clients",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_orders_creator",
+            "columnas": [
+              "created_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_orders_mechanic",
+            "columnas": [
+              "mechanic_id"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_orders_vehicle",
+            "columnas": [
+              "vehicle_id"
+            ],
+            "referencia": "vehicles",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "service_types": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "active": {
+            "tipo": "tinyint",
+            "nulable": false,
+            "defecto": "1",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "interval_days": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "interval_km": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "name": {
+            "tipo": "varchar(80)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_service_types_name",
+            "unico": true,
+            "columnas": [
+              "name"
+            ]
+          }
+        ],
+        "llavesForaneas": [],
+        "checks": [
+          "ck_service_types_days",
+          "ck_service_types_interval",
+          "ck_service_types_km"
+        ]
+      },
+      "settings": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "setting_key": {
+            "tipo": "varchar(50)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "setting_value": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          },
+          "updated_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_settings_updated_by",
+            "unico": false,
+            "columnas": [
+              "updated_by"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "setting_key"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_settings_updated_by",
+            "columnas": [
+              "updated_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "terms_acceptances": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "accepted_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "terms_version_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "user_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_terms_acceptances_version",
+            "unico": false,
+            "columnas": [
+              "terms_version_id"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_terms_acceptance",
+            "unico": true,
+            "columnas": [
+              "user_id",
+              "terms_version_id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_terms_acceptances_user",
+            "columnas": [
+              "user_id"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_terms_acceptances_version",
+            "columnas": [
+              "terms_version_id"
+            ],
+            "referencia": "terms_versions",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "terms_versions": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "privacy_text": {
+            "tipo": "text",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "published_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "published_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "terms_text": {
+            "tipo": "text",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "version": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_terms_versions_publisher",
+            "unico": false,
+            "columnas": [
+              "published_by"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_terms_version",
+            "unico": true,
+            "columnas": [
+              "version"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_terms_versions_publisher",
+            "columnas": [
+              "published_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "tickets": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "folio": {
+            "tipo": "varchar(16)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "issued_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "issued_by": {
+            "tipo": "int unsigned",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "order_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "shop_address": {
+            "tipo": "varchar(150)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "shop_name": {
+            "tipo": "varchar(100)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "shop_phone": {
+            "tipo": "varchar(30)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          }
+        },
+        "indices": [
+          {
+            "nombre": "fk_tickets_issuer",
+            "unico": false,
+            "columnas": [
+              "issued_by"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "uq_tickets_folio",
+            "unico": true,
+            "columnas": [
+              "folio"
+            ]
+          },
+          {
+            "nombre": "uq_tickets_order",
+            "unico": true,
+            "columnas": [
+              "order_id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_tickets_issuer",
+            "columnas": [
+              "issued_by"
+            ],
+            "referencia": "users",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          },
+          {
+            "nombre": "fk_tickets_order",
+            "columnas": [
+              "order_id"
+            ],
+            "referencia": "service_orders",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": []
+      },
+      "users": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "active": {
+            "tipo": "tinyint",
+            "nulable": false,
+            "defecto": "1",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "email": {
+            "tipo": "varchar(100)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "full_name": {
+            "tipo": "varchar(100)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "password_hash": {
+            "tipo": "varchar(255)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "role": {
+            "tipo": "enum('ADMIN','RECEPTIONIST','MECHANIC')",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          },
+          "username": {
+            "tipo": "varchar(50)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          }
+        },
+        "indices": [
+          {
+            "nombre": "email",
+            "unico": true,
+            "columnas": [
+              "email"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          },
+          {
+            "nombre": "username",
+            "unico": true,
+            "columnas": [
+              "username"
+            ]
+          }
+        ],
+        "llavesForaneas": [],
+        "checks": []
+      },
+      "vehicles": {
+        "collation": "utf8mb4_unicode_ci",
+        "columnas": {
+          "brand": {
+            "tipo": "varchar(50)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "client_id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "color": {
+            "tipo": "varchar(30)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "created_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "id": {
+            "tipo": "int unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": true,
+            "actualizacionAutomatica": false,
+            "collation": null
+          },
+          "model": {
+            "tipo": "varchar(50)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "notes": {
+            "tipo": "varchar(255)",
+            "nulable": true,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "plates": {
+            "tipo": "varchar(20)",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": "utf8mb4_unicode_ci"
+          },
+          "updated_at": {
+            "tipo": "datetime",
+            "nulable": false,
+            "defecto": "CURRENT_TIMESTAMP",
+            "autoincremento": false,
+            "actualizacionAutomatica": true,
+            "collation": null
+          },
+          "year": {
+            "tipo": "smallint unsigned",
+            "nulable": false,
+            "defecto": null,
+            "autoincremento": false,
+            "actualizacionAutomatica": false,
+            "collation": null
+          }
+        },
+        "indices": [
+          {
+            "nombre": "idx_vehicles_client",
+            "unico": false,
+            "columnas": [
+              "client_id"
+            ]
+          },
+          {
+            "nombre": "plates",
+            "unico": true,
+            "columnas": [
+              "plates"
+            ]
+          },
+          {
+            "nombre": "PRIMARY",
+            "unico": true,
+            "columnas": [
+              "id"
+            ]
+          }
+        ],
+        "llavesForaneas": [
+          {
+            "nombre": "fk_vehicles_client",
+            "columnas": [
+              "client_id"
+            ],
+            "referencia": "clients",
+            "columnasReferencia": [
+              "id"
+            ],
+            "borrado": "RESTRICT",
+            "actualizacion": "RESTRICT"
+          }
+        ],
+        "checks": [
+          "ck_vehicles_year"
+        ]
+      }
+    }
+  }
+}

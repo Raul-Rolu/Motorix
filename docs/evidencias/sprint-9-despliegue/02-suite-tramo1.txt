@@ -1,0 +1,151 @@
+SUITE DEL SERVIDOR TRAS EL TRAMO 1 (T027)
+
+Fecha: 2026-11-28 | Rama: 009-despliegue-cumplimiento | Cambios sin commit sobre d53ddc0
+Node v25.1.0 | Base de pruebas: motorix_test en MySQL local
+
+== npm test (en server/) ==
+Test Suites: 117 passed, 117 total
+Tests:       1409 passed, 1409 total
+Snapshots:   0 total
+Time:        383.636 s, estimated 449 s
+
+Comparación con la línea base (109 suites, 1329 pruebas): 8 suites y 80 pruebas nuevas, ninguna falla.
+
+Suites (resultado y archivo):
+PASS tests/contract/appointments.contract.test.js
+PASS tests/contract/audit-log-roles.test.js
+PASS tests/contract/auth.contract.test.js
+PASS tests/contract/dashboard.contract.test.js
+PASS tests/contract/maintenances.contract.test.js
+PASS tests/contract/no-exposure.test.js
+PASS tests/contract/notifications-roles.test.js
+PASS tests/contract/order-parts.contract.test.js
+PASS tests/contract/orders.contract.test.js
+PASS tests/contract/orders-assignment.contract.test.js
+PASS tests/contract/orders-detail.contract.test.js
+PASS tests/contract/orders-status.contract.test.js
+PASS tests/contract/orders-work.contract.test.js
+PASS tests/contract/parts.contract.test.js
+PASS tests/contract/parts-role-visibility.test.js
+PASS tests/contract/payments.contract.test.js
+PASS tests/contract/reports-roles.test.js
+PASS tests/contract/service-types-roles.test.js
+PASS tests/contract/settings-roles.test.js
+PASS tests/contract/terms-roles.test.js
+PASS tests/contract/tickets.contract.test.js
+PASS tests/contract/users.contract.test.js
+PASS tests/contract/vehicle-history.contract.test.js
+PASS tests/integration/appointments.test.js
+PASS tests/integration/audit-log.test.js
+PASS tests/integration/audit-login-servidor-real.test.js
+PASS tests/integration/auth.test.js
+PASS tests/integration/backup-data.test.js
+PASS tests/integration/check-schema.test.js
+PASS tests/integration/client-notices.test.js
+PASS tests/integration/clients.test.js
+PASS tests/integration/clients-update.test.js
+PASS tests/integration/dashboard.test.js
+PASS tests/integration/digital-payments.test.js
+PASS tests/integration/history.test.js
+PASS tests/integration/history-mileage.test.js
+PASS tests/integration/injection-search.test.js
+PASS tests/integration/inventory.test.js
+PASS tests/integration/maintenance-proposal.test.js
+PASS tests/integration/maintenances.test.js
+PASS tests/integration/maintenances-list.test.js
+PASS tests/integration/migration-018.test.js
+PASS tests/integration/migrations-019-021.test.js
+PASS tests/integration/migrations-022-023.test.js
+PASS tests/integration/notifications-calculo.test.js
+PASS tests/integration/notifications-lectura.test.js
+PASS tests/integration/notifications-margenes.test.js
+PASS tests/integration/notifications-performance.test.js
+PASS tests/integration/order-parts.test.js
+PASS tests/integration/order-parts-rejection.test.js
+PASS tests/integration/orders.test.js
+PASS tests/integration/orders-assignment.test.js
+PASS tests/integration/orders-detail.test.js
+PASS tests/integration/orders-entries.test.js
+PASS tests/integration/orders-status.test.js
+PASS tests/integration/order-status-changed.test.js
+PASS tests/integration/orders-work.test.js
+PASS tests/integration/order-totals-parts.test.js
+PASS tests/integration/part-price-adoption.test.js
+PASS tests/integration/parts.test.js
+PASS tests/integration/parts-low-stock.test.js
+PASS tests/integration/parts-pending-price.test.js
+PASS tests/integration/parts-price-limits.test.js
+PASS tests/integration/parts-purchase-price.test.js
+PASS tests/integration/parts-sale-price.test.js
+PASS tests/integration/parts-search.test.js
+PASS tests/integration/password-policy.test.js
+PASS tests/integration/payments.test.js
+PASS tests/integration/payments-compat.test.js
+PASS tests/integration/payments-parts-total.test.js
+PASS tests/integration/payments-stale.test.js
+PASS tests/integration/payments-validation.test.js
+PASS tests/integration/reports-export.test.js
+PASS tests/integration/reports-income.test.js
+PASS tests/integration/reports-parts-rotation.test.js
+PASS tests/integration/reports-performance.test.js
+PASS tests/integration/reports-services-productivity.test.js
+PASS tests/integration/seed-reports.test.js
+PASS tests/integration/seed-terms.test.js
+PASS tests/integration/service-types.test.js
+PASS tests/integration/session-renewal.test.js
+PASS tests/integration/settings.test.js
+PASS tests/integration/terms.test.js
+PASS tests/integration/terms-gate-queries.test.js
+PASS tests/integration/tickets.test.js
+PASS tests/integration/tickets-parts.test.js
+PASS tests/integration/tickets-proximo-servicio.test.js
+PASS tests/integration/tickets-taller-snapshot.test.js
+PASS tests/integration/users.test.js
+PASS tests/integration/vehicle-owner.test.js
+PASS tests/integration/vehicles.test.js
+PASS tests/unit/audit-detail.test.js
+PASS tests/unit/csv.test.js
+PASS tests/unit/database-scripts.test.js
+PASS tests/unit/db-options.test.js
+PASS tests/unit/db-test-guard.test.js
+PASS tests/unit/maintenance-proximo.test.js
+PASS tests/unit/maintenance-proximo-margenes.test.js
+PASS tests/unit/maintenance-state.test.js
+PASS tests/unit/migration-files.test.js
+PASS tests/unit/migration-variants.test.js
+PASS tests/unit/money-cents.test.js
+PASS tests/unit/next-service.test.js
+PASS tests/unit/notification-keys.test.js
+PASS tests/unit/order-totals-parts.test.js
+PASS tests/unit/part-model-purchase-price.test.js
+PASS tests/unit/payment-digital.test.js
+PASS tests/unit/report-range.test.js
+PASS tests/unit/schema-signature.test.js
+PASS tests/unit/services/order-state.test.js
+PASS tests/unit/settings-rules.test.js
+PASS tests/unit/ticket-folio.test.js
+PASS tests/unit/validators/appointment-validator.test.js
+PASS tests/unit/validators/auth-validator.test.js
+PASS tests/unit/validators/order-validator.test.js
+PASS tests/unit/validators/part-validator-part-price.test.js
+PASS tests/unit/validators/report-validator.test.js
+
+== Otras comprobaciones del tramo 1, en local ==
+- Antes de implementar, las 8 suites nuevas fallaban (18 pruebas fallidas y 2 correctas de 20 ejecutadas).
+- Guion del Sprint 7 P3 (--recrear-motorix-test), que usa los scripts modificados: 81/81 verificaciones OK.
+- Variantes 016, 017 y 020 aplicadas en MySQL: esquema equivalente al de los originales (check-schema.test.js).
+- Restricciones en MySQL: se cumplen las 35 llaves foráneas y los 12 CHECK (check-schema.test.js).
+- Una migración que falla (016 sin registro sobre un esquema que ya la tiene): el script la nombra, sale con
+  código 1 y no la registra.
+- TiDB: NO comprobado todavía (tareas T029 y T030).
+
+== Suite tras la zona horaria y el pool (T032 a T035), 2026-11-28 ==
+Adelantadas antes de las suites en TiDB (T030) por decisión del usuario.
+Test Suites: 118 passed, 118 total
+Tests:       1422 passed, 1422 total
+Snapshots:   0 total
+Time:        463.103 s
+Respecto a la corrida anterior: 1 suite y 13 pruebas nuevas, ninguna falla.
+PASS tests/integration/timezone.test.js
+PASS tests/unit/db-options.test.js
+Antes de implementar, las 2 suites afectadas fallaban. Base: motorix_test en MySQL local.

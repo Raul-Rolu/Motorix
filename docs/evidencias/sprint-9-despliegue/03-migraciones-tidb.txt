@@ -1,0 +1,60 @@
+Base: motorix_test | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Migración aplicada: 001_create_users.sql
+Migración aplicada: 002_create_clients.sql
+Migración aplicada: 003_create_vehicles.sql
+Migración aplicada: 004_create_schema_migrations.sql
+Migración aplicada: 005_create_appointments.sql
+Migración aplicada: 006_create_service_orders.sql
+Migración aplicada: 007_create_order_services.sql
+Migración aplicada: 008_create_order_labor.sql
+Migración aplicada: 009_create_order_entries.sql
+Migración aplicada: 010_create_parts.sql
+Migración aplicada: 011_create_inventory_movements.sql
+Migración aplicada: 012_create_maintenance_plans.sql
+Migración aplicada: 013_create_order_parts.sql
+Migración aplicada: 014_create_payments.sql
+Migración aplicada: 015_create_tickets.sql
+Migración aplicada: 016_add_part_prices.sql (variante TiDB)
+Migración aplicada: 017_part_purchase_price_stale.sql (variante TiDB)
+Migración aplicada: 018_notifications_status_changed.sql
+Migración aplicada: 019_create_settings.sql
+Migración aplicada: 020_create_service_types.sql (variante TiDB)
+Migración aplicada: 021_tickets_shop_snapshot.sql
+Migración aplicada: 022_create_audit_log.sql
+Migración aplicada: 023_create_terms.sql
+Aplicadas ahora: 23. Con variante TiDB: 016_add_part_prices.sql, 017_part_purchase_price_stale.sql, 020_create_service_types.sql.
+Migraciones al día.
+Base: motorix_test | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Omitida (ya aplicada): 001_create_users.sql
+Omitida (ya aplicada): 002_create_clients.sql
+Omitida (ya aplicada): 003_create_vehicles.sql
+Omitida (ya aplicada): 004_create_schema_migrations.sql
+Omitida (ya aplicada): 005_create_appointments.sql
+Omitida (ya aplicada): 006_create_service_orders.sql
+Omitida (ya aplicada): 007_create_order_services.sql
+Omitida (ya aplicada): 008_create_order_labor.sql
+Omitida (ya aplicada): 009_create_order_entries.sql
+Omitida (ya aplicada): 010_create_parts.sql
+Omitida (ya aplicada): 011_create_inventory_movements.sql
+Omitida (ya aplicada): 012_create_maintenance_plans.sql
+Omitida (ya aplicada): 013_create_order_parts.sql
+Omitida (ya aplicada): 014_create_payments.sql
+Omitida (ya aplicada): 015_create_tickets.sql
+Omitida (ya aplicada): 016_add_part_prices.sql
+Omitida (ya aplicada): 017_part_purchase_price_stale.sql
+Omitida (ya aplicada): 018_notifications_status_changed.sql
+Omitida (ya aplicada): 019_create_settings.sql
+Omitida (ya aplicada): 020_create_service_types.sql
+Omitida (ya aplicada): 021_tickets_shop_snapshot.sql
+Omitida (ya aplicada): 022_create_audit_log.sql
+Omitida (ya aplicada): 023_create_terms.sql
+Aplicadas ahora: 0. Con variante TiDB: ninguna.
+Migraciones al día.
+Base: motorix_test | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Servidor: TiDB 8.0.11-TiDB-v8.5.3-serverless
+Cifrado de la conexión: activo (TLSv1.3)
+CHECK activados: sí
+Migraciones registradas: 23
+Tablas: 22 | Llaves foráneas: 35 | CHECK: 12
+Restricciones probadas: 47. Que no se cumplen o no se pudieron comprobar: 0
+Informe guardado.
