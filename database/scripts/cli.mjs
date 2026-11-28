@@ -68,6 +68,13 @@ export function requireDatabaseEnv(env = process.env) {
 
 export const isTestDatabase = (name) => String(name ?? '').endsWith('_test');
 
+/** ¿El módulo se ejecuta directamente (y no se está importando)? */
+export function isMainModule(moduleUrl) {
+  if (!process.argv[1]) return false;
+  const normalize = (file) => (process.platform === 'win32' ? file.toLowerCase() : file);
+  return normalize(path.resolve(process.argv[1])) === normalize(fileURLToPath(moduleUrl));
+}
+
 /** `local` para el equipo propio; de un servidor remoto solo se muestra el dominio. */
 export function maskHost(host) {
   const value = String(host || 'localhost');

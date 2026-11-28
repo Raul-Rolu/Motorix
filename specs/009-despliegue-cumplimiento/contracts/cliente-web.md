@@ -27,6 +27,8 @@ Usa los colores, la tipografía y los espaciados **reales de la aplicación**: e
 | Espaciado | Solo 4, 8, 16, 24 y 32 px | `MotorixEspaciados` (`xs` a `xl`) |
 | Forma | Panel con borde y radio de 8 px, sin sombra ni degradados | `MotorixEspaciados.radio`, `cardTheme` |
 
+La página declara `<meta name="robots" content="noindex">`. `client/web/robots.txt` (que la compilación copia a la raíz del sitio) no contiene ninguna línea `Disallow`, para que los buscadores puedan leer esa etiqueta y no indexen la página (decisión del usuario del 2026-11-28). La página sigue siendo pública para quien tenga la dirección.
+
 ## Desactivación (solo si se activa el corte)
 
 El botón afectado queda deshabilitado en web con el texto «No disponible en la versión web; use la aplicación de escritorio.» y se anota como deuda.

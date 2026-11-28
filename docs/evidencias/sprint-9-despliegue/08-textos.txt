@@ -1,0 +1,142 @@
+PRUEBAS DE LOS TEXTOS LEGALES Y DE LA PÁGINA DEL AVISO (T059)
+
+Fecha: 2026-11-28 | Rama: 009-despliegue-cumplimiento | Cambios sin commit sobre 1649c67
+Base de pruebas: motorix_test en MySQL local. No se publicó nada en motorix local ni en la nube.
+
+== Primero en rojo (antes de escribir textos y scripts) ==
+legal-texts, privacy-page y publish-terms: 3 suites fallidas porque aún no existían los archivos.
+
+== Suites del tramo 3: legal-texts, privacy-page, publish-terms y seed-terms ==
+PASS tests/integration/publish-terms.test.js
+  publicación
+    √ en una base sin versiones inserta directamente la 2 con los textos del repositorio (356 ms)
+    √ con la versión 1 publicada agrega la 2 sin modificar la 1 ni sus aceptaciones (385 ms)
+    √ sin cuenta admin publica sin autor (270 ms)
+    √ repetida con el mismo texto no hace nada (522 ms)
+    √ se detiene sin escribir si existe una versión 2 con otro contenido (264 ms)
+    √ se detiene sin escribir si existe una versión posterior sin la 2 (261 ms)
+    √ sin --confirmar muestra el destino y no escribe (68 ms)
+    √ con otra base muestra el destino y no escribe (64 ms)
+    √ tras publicar, las cuentas deben aceptar la versión 2 antes de usar el sistema (465 ms)
+
+PASS tests/integration/seed-terms.test.js
+  contenido de la versión 1
+    √ es la versión 1 con id 1 y sus textos tienen una longitud válida (22 ms)
+    √ los términos nombran el uso permitido, la confidencialidad y las cuentas personales (18 ms)
+    √ el aviso de privacidad existe y ambos textos advierten que es una plantilla a revisar (17 ms)
+    √ NO siembra ninguna aceptación (18 ms)
+  bitácora de ejemplo
+    √ siembra cuatro entradas de ejemplo con fechas relativas y sin datos sensibles (18 ms)
+    √ el administrador (tras aceptar) ve las cuatro entradas por la API (135 ms)
+  idempotencia
+    √ aplicarlo dos veces no duplica versiones ni entradas de bitácora (18 ms)
+    √ si el usuario ya publicó su propia versión, no se siembra otra ni se modifica la suya (17 ms)
+    √ si ya hay versiones publicadas con otros números, la vigente sigue siendo la del usuario (98 ms)
+    √ conserva las aceptaciones ya hechas (105 ms)
+    √ no se mezcla con la bitácora real: las entradas reales con los ids 1 a 4 no impiden las de ejemplo (23 ms)
+  compuerta con las cuentas de demostración
+    √ admin ve la pantalla de aceptación en su primer inicio de sesión y no se repite tras aceptar (188 ms)
+    √ recepcion ve la pantalla de aceptación en su primer inicio de sesión y no se repite tras aceptar (191 ms)
+    √ mecanico ve la pantalla de aceptación en su primer inicio de sesión y no se repite tras aceptar (186 ms)
+
+PASS tests/unit/legal-texts.test.js
+  √ ambos textos pasan la validación de publicación del sistema (1 ms)
+  términos y condiciones
+    √ cabe en el límite de 20 a 20000 caracteres (2 ms)
+    √ empieza con la nota de documento de ejemplo (1 ms)
+    √ indica la versión 2
+    √ identifica al responsable: «Raul Francisco»
+    √ identifica al responsable: «Calle Tulum, Col. Centro, Huauchinango, Puebla»
+    √ identifica al responsable: «0000962416»
+    √ identifica al responsable: «d2339@huauchinango.tecnm.mx»
+    √ no usa correos ni teléfonos de la plantilla anterior ni se llama plantilla (1 ms)
+  aviso de privacidad
+    √ cabe en el límite de 20 a 20000 caracteres
+    √ empieza con la nota de documento de ejemplo (1 ms)
+    √ indica la versión 2
+    √ identifica al responsable: «Raul Francisco»
+    √ identifica al responsable: «Calle Tulum, Col. Centro, Huauchinango, Puebla»
+    √ identifica al responsable: «0000962416» (1 ms)
+    √ identifica al responsable: «d2339@huauchinango.tecnm.mx»
+    √ no usa correos ni teléfonos de la plantilla anterior ni se llama plantilla
+  aviso integral: elementos del artículo 15
+    √ tiene el apartado I. identidad y domicilio
+    √ tiene el apartado II. datos tratados (1 ms)
+    √ tiene el apartado III. finalidades
+    √ tiene el apartado IV. opciones para limitar
+    √ tiene el apartado V. derechos ARCO
+    √ tiene el apartado VI. cambios al aviso
+    √ señala que no se solicitan datos sensibles ni de tarjeta
+    √ distingue las finalidades que requieren consentimiento (1 ms)
+    √ indica la autoridad
+    √ explica la revocación del consentimiento y las vulneraciones de seguridad (1 ms)
+  aviso simplificado (artículo 16, fracción II)
+    √ incluye la identidad y domicilio
+    √ incluye los datos y los sensibles
+    √ incluye las finalidades, distinguiendo el consentimiento
+    √ incluye cómo limitar el uso
+    √ incluye dónde consultar el integral
+  procedimiento ARCO
+    √ la solicitud pide nombre y domicilio o medio para notificaciones (artículo 28)
+    √ la solicitud pide documentos de identidad o representación (artículo 28) (1 ms)
+    √ la solicitud pide descripción de los datos, salvo en acceso (artículo 28)
+    √ la solicitud pide el derecho que se ejerce (artículo 28) (1 ms)
+    √ la solicitud pide elementos para localizar los datos (artículo 28)
+    √ designa a la persona que tramita las solicitudes (artículo 29) (1 ms)
+    √ indica respuesta en 20 días hábiles
+    √ indica efectividad en 15 días hábiles
+    √ indica una sola ampliación (1 ms)
+    √ indica gratuidad con las únicas excepciones de costo
+    √ indica solicitud ante la Secretaría
+    √ indica periodo de bloqueo en la cancelación (1 ms)
+    √ no promete borrados automáticos: la cancelación se atiende a mano
+  afirmaciones sobre el sistema (FR-026)
+    √ describe política de contraseñas (1 ms)
+    √ describe alojamiento fuera de México
+    √ describe HTTPS en tránsito
+    √ describe límite de intentos
+    √ declara que los pagos digitales son simulados y no registran dinero real
+    √ no promete que la administración pueda cambiar contraseñas
+    √ no afirma medidas que no existen
+
+PASS tests/unit/privacy-page.test.js
+  contenido
+    √ el texto de la página coincide con el aviso de la versión 2 (3 ms)
+    √ la página está generada a partir de la fuente actual (1 ms)
+    √ indica «Versión 2» y muestra la nota de ejemplo antes que el resto (1 ms)
+    √ escapa el texto para que no pueda insertar código (1 ms)
+    √ no ejecuta guiones ni carga recursos externos
+    √ declara idioma, codificación y ancho de pantalla (1 ms)
+  indexación
+    √ la página pide no ser indexada
+    √ robots.txt pide a los buscadores no recorrer el aviso (1 ms)
+  apariencia: valores del tema de la aplicación
+    √ declara los colores del tema como variables y no usa ningún otro (1 ms)
+    √ no usa la paleta del documento de diseño
+    √ los espaciados y el radio son los del tema (3 ms)
+    √ usa Roboto con respaldo del sistema y la escala de tamaños de la aplicación
+
+Test Suites: 4 passed, 4 total
+Tests:       87 passed, 87 total
+Snapshots:   0 total
+Time:        6.124 s, estimated 10 s
+Ran all test suites matching /tests\\unit\\legal-texts|tests\\unit\\privacy-page|tests\\integration\\publish-terms|tests\\integration\\seed-terms/i.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+== Suite completa del servidor: npm test ==
+Test Suites: 126 passed, 126 total
+Tests:       1538 passed, 1538 total
+Snapshots:   0 total
+Time:        436.017 s
+Respecto al tramo 2 (123 suites, 1465 pruebas): 3 suites y 73 pruebas nuevas.
+
+Longitud de los textos (límite: 20 a 20,000 caracteres cada uno):
+10732 aviso-privacidad-v2.txt
+ 3835 terminos-v2.txt
+14567 total
+
+== Cambio posterior: robots.txt sin línea Disallow (2026-11-28) ==
+La prueba nueva falló primero (1 de 12) y pasa tras quitar la línea. Mismas 4 suites:
+Test Suites: 4 passed, 4 total
+Tests:       87 passed, 87 total
+La suite completa no se repitió: el cambio solo afecta a robots.txt y a su prueba.

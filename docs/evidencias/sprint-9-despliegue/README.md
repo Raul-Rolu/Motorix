@@ -31,8 +31,8 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `05-restricciones-tidb.md` | Llaves foráneas y `CHECK` que se cumplen | T031 | Verificado: 35 llaves foráneas y 12 `CHECK` |
 | `06-suite-tramo2.txt` | Suite del servidor tras el tramo 2 y corrección de dependencias | T049 | Verificado: 123 suites y 1465 pruebas; `npm audit` sin vulnerabilidades |
 | `07-api-local.txt` | Arranque, CORS, límite de intentos y salud, en local | T050 | Verificado el 2026-11-28: pasos 2.2 a 2.6 |
-| `afirmaciones-textos.md` | Cada afirmación de los textos legales con su comprobación | T056 | Pendiente |
-| `08-textos.txt` | Pruebas de los textos y de la página del aviso | T059 | Pendiente |
+| `afirmaciones-textos.md` | Cada afirmación de los textos legales con su comprobación | T056 | Aprobado por el usuario el 2026-11-28; pendientes aceptados: A4, A6, A15 y A17 a A22 (tramos 4 y 6) |
+| `08-textos.txt` | Pruebas de los textos y de la página del aviso | T059 | Verificado: 4 suites y 87 pruebas; suite completa 126 suites y 1538 pruebas. Textos aprobados y pasos 3.1 a 3.7 confirmados por el usuario el 2026-11-28, con publicación solo en motorix_test (T060) |
 | `09-suite-web.txt` | Análisis y pruebas del cliente, incluidas las de navegador | T072 | Pendiente |
 | `10-web-local.md` | Reportes, ticket, terceros y escritorio, probados a mano | T073 | Pendiente |
 | `11-demo-doble-corrida.txt` | Doble carga de demostración, local y en TiDB | T084, T085 | Pendiente |
