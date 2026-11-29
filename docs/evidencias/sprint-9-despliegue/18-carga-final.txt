@@ -1,0 +1,81 @@
+RESPALDO COMPROBADO Y CARGA FINAL EN motorix DE LA NUBE (T103, pasos 7.3 a 7.5)
+
+Fecha: 2026-11-29 | Ejecutada por el usuario. Sin datos, contraseñas ni nombre completo del servidor.
+Códigos de salida 0, según el usuario.
+
+================ 7.3 Respaldo (antes de borrar) ================
+La base solo tenía la carga de ensayo (3 cuentas, 10 clientes, 14 órdenes, 0 aceptaciones). El archivo
+quedó en la carpeta personal del usuario, fuera del repositorio; no se versiona ni se comparte.
+
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+  appointments: 10
+  audit_log: 4
+  client_notices: 0
+  clients: 10
+  inventory_movements: 23
+  maintenance_plans: 6
+  notification_reads: 0
+  order_entries: 14
+  order_labor: 9
+  order_parts: 11
+  order_services: 13
+  parts: 12
+  payments: 13
+  service_orders: 14
+  service_types: 4
+  settings: 7
+  terms_acceptances: 0
+  terms_versions: 1
+  tickets: 2
+  users: 3
+  vehicles: 12
+Respaldo comprobado: 168 filas en 21 tablas.
+El archivo contiene datos y hashes de contraseñas: no lo versione ni lo comparta.
+
+================ 7.4 Base recreada ================
+El usuario ejecutó DROP DATABASE motorix y CREATE DATABASE motorix en el editor SQL de TiDB, solo sobre
+la base de la nube. Salida no guardada; su efecto se ve en las 23 migraciones aplicadas a continuación.
+
+================ 7.5 Migraciones ================
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Migración aplicada: 001_create_users.sql
+Migración aplicada: 002_create_clients.sql
+Migración aplicada: 003_create_vehicles.sql
+Migración aplicada: 004_create_schema_migrations.sql
+Migración aplicada: 005_create_appointments.sql
+Migración aplicada: 006_create_service_orders.sql
+Migración aplicada: 007_create_order_services.sql
+Migración aplicada: 008_create_order_labor.sql
+Migración aplicada: 009_create_order_entries.sql
+Migración aplicada: 010_create_parts.sql
+Migración aplicada: 011_create_inventory_movements.sql
+Migración aplicada: 012_create_maintenance_plans.sql
+Migración aplicada: 013_create_order_parts.sql
+Migración aplicada: 014_create_payments.sql
+Migración aplicada: 015_create_tickets.sql
+Migración aplicada: 016_add_part_prices.sql (variante TiDB)
+Migración aplicada: 017_part_purchase_price_stale.sql (variante TiDB)
+Migración aplicada: 018_notifications_status_changed.sql
+Migración aplicada: 019_create_settings.sql
+Migración aplicada: 020_create_service_types.sql (variante TiDB)
+Migración aplicada: 021_tickets_shop_snapshot.sql
+Migración aplicada: 022_create_audit_log.sql
+Migración aplicada: 023_create_terms.sql
+Aplicadas ahora: 23. Con variante TiDB: 016_add_part_prices.sql, 017_part_purchase_price_stale.sql, 020_create_service_types.sql.
+Migraciones al día.
+
+================ 7.5 Carga final ================
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Cuentas: creados 3, existentes 0
+Ajustes: creados 7, existentes 0
+Tipos de servicio: creados 4, existentes 0
+Clientes: creados 10, existentes 0
+Vehículos: creados 12, existentes 0
+Refacciones: creados 12, existentes 0
+Cobros: creados 13, existentes 0
+Tickets: creados 2, existentes 0
+Órdenes: creados 14, existentes 0
+Citas: creados 10, existentes 0
+Mantenimientos: creados 6, existentes 0
+Términos: versión 2 publicada, sin aceptaciones.
+Carga de demostración completada.

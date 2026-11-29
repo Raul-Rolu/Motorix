@@ -1,0 +1,20 @@
+CARGA DE ENSAYO EN motorix DE LA NUBE (T098, paso 6.22)
+
+Fecha: 2026-11-29 | Fecha de referencia: --fecha=2026-11-30
+Ejecutada por el usuario con su archivo de variables (fuera del repositorio). Código de salida 0, según el
+usuario. No aparecen contraseñas ni el nombre completo del servidor.
+
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Cuentas: creados 3, existentes 0
+Ajustes: creados 7, existentes 0
+Tipos de servicio: creados 4, existentes 0
+Clientes: creados 10, existentes 0
+Vehículos: creados 12, existentes 0
+Refacciones: creados 12, existentes 0
+Cobros: creados 13, existentes 0
+Tickets: creados 2, existentes 0
+Órdenes: creados 14, existentes 0
+Citas: creados 10, existentes 0
+Mantenimientos: creados 6, existentes 0
+Términos: versión 2 publicada, sin aceptaciones.
+Carga de demostración completada.
