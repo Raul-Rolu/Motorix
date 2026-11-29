@@ -1,0 +1,49 @@
+Documento de ejemplo con datos ficticios, elaborado con fines académicos.
+
+TÉRMINOS Y CONDICIONES DE USO DE MOTORIX
+
+Versión 2. Última actualización: 28 de noviembre de 2026.
+
+1. Qué es Motorix y quién lo opera
+
+Motorix es un sistema para administrar un taller mecánico: clientes, vehículos, citas, órdenes de servicio, inventario, pagos, tickets, avisos internos y reportes. Lo opera Raul Francisco, responsable del taller ficticio Motorix, con domicilio en Calle Tulum, Col. Centro, Huauchinango, Puebla; teléfono 0000962416; correo d2339@huauchinango.tecnm.mx.
+
+2. Quién puede usarlo
+
+Solo las personas a quienes la administración del taller les asigne una cuenta, y únicamente para las tareas de su puesto. Cada rol (administración, recepción y mecánica) tiene permisos distintos.
+
+3. Cuentas y contraseñas
+
+La cuenta es personal e intransferible. La contraseña debe tener al menos 8 caracteres, con mayúscula, minúscula y número, y se guarda como hash. La administración crea las cuentas y asigna su contraseña inicial. La aplicación todavía no tiene una pantalla para cambiar la contraseña. No la comparta y, si sospecha que otra persona la conoce o usó su cuenta, avise de inmediato a la administración, que puede desactivar la cuenta.
+
+4. Intentos de acceso y cierre de sesión
+
+Después de 10 intentos fallidos en 15 minutos desde un mismo origen, el sistema rechaza nuevos intentos de acceso y de cambio de contraseña hasta que termina ese periodo. La sesión se cierra por inactividad (30 minutos de forma predeterminada, ajustable por la administración entre 5 y 120). En la versión web, recargar la página también cierra la sesión.
+
+5. Uso permitido y confidencialidad
+
+La información de clientes y vehículos es confidencial. Consúltela solo cuando sea necesario para atender un servicio; no la copie ni la comparta fuera del taller y protéjala al imprimir tickets, exportar reportes o mostrar la pantalla. No está permitido usar el sistema con fines personales, ajenos al taller o contrarios a la ley, ni intentar acceder a funciones para las que no tiene permiso.
+
+6. Bitácora
+
+El sistema registra en una bitácora los intentos de acceso fallidos (con el usuario o correo escrito, nunca la contraseña); las altas, bajas, reactivaciones y cambios de rol de cuentas; los cambios de configuración y de precios de refacciones; y la publicación de términos. La bitácora no se depura automáticamente. También se guarda la fecha en que cada cuenta acepta estos términos.
+
+7. Pagos
+
+El sistema anota pagos en efectivo, con tarjeta o por transferencia que el taller recibe por sus propios medios. No se solicitan ni se guardan datos de tarjeta. En esta demostración los pagos digitales son simulados: sirven para mostrar el funcionamiento, no mueven dinero y no corresponden a dinero real. El ticket que genera el sistema no es un comprobante fiscal.
+
+8. Demostración académica y disponibilidad
+
+Esta instalación es una demostración académica con datos ficticios. No capture en ella datos personales reales. La comunicación en el sitio publicado usa HTTPS y los datos se alojan en servicios en la nube fuera de México. Funciona en planes gratuitos: puede suspenderse tras un tiempo sin uso (volver a responder tarda alrededor de un minuto), interrumpirse o dejar de estar disponible sin previo aviso, y no se garantiza la conservación de la información.
+
+9. Datos personales
+
+El tratamiento de datos personales se describe en el aviso de privacidad, que forma parte de estos términos.
+
+10. Cambios a estos términos
+
+Cuando se publique una versión nueva, cada cuenta deberá aceptarla para seguir usando el sistema. Rechazarla cierra la sesión.
+
+11. Contacto
+
+Para dudas sobre estos términos, escriba a d2339@huauchinango.tecnm.mx o acuda al domicilio del taller. Este texto es un ejercicio académico y no sustituye la asesoría legal.

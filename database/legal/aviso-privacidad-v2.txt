@@ -1,0 +1,131 @@
+Documento de ejemplo con datos ficticios, elaborado con fines académicos.
+
+AVISO DE PRIVACIDAD DE MOTORIX
+
+Versión 2. Última actualización: 28 de noviembre de 2026.
+
+AVISO DE PRIVACIDAD SIMPLIFICADO
+
+Responsable: Raul Francisco, responsable del taller ficticio Motorix (en adelante, «el taller»), con domicilio en Calle Tulum, Col. Centro, Huauchinango, Puebla; teléfono 0000962416; correo d2339@huauchinango.tecnm.mx.
+
+Datos que se tratan: de clientes, nombre, teléfono, correo electrónico y los datos de sus vehículos y servicios; del personal con cuenta, nombre, usuario, correo y rol. No se solicitan datos personales sensibles.
+
+Finalidades: atender las citas y servicios, llevar el historial del vehículo, registrar pagos, emitir tickets y proteger el sistema; estas no requieren su consentimiento porque son necesarias para la relación de servicio. Los recordatorios de mantenimiento futuro sí requieren su consentimiento, que puede negar.
+
+Para limitar el uso o la divulgación de sus datos, o para oponerse a los recordatorios, escriba a d2339@huauchinango.tecnm.mx o acuda al domicilio del taller.
+
+Aviso integral: puede consultarlo completo, sin cuenta, más abajo en el apartado «Aviso de privacidad integral», en la dirección aviso-privacidad.html del sitio publicado de Motorix y desde el enlace «Aviso de privacidad» de la pantalla de acceso de la versión web.
+
+AVISO DE PRIVACIDAD INTEGRAL
+
+1. Identidad y domicilio del responsable
+
+Raul Francisco, responsable del taller ficticio Motorix, es responsable del tratamiento de sus datos personales.
+Domicilio: Calle Tulum, Col. Centro, Huauchinango, Puebla.
+Teléfono: 0000962416.
+Correo electrónico: d2339@huauchinango.tecnm.mx.
+
+2. Datos personales que se tratan
+
+De las personas clientes del taller:
+- Nombre completo, teléfono, correo electrónico (opcional) y notas.
+- Datos de sus vehículos: placas, marca, modelo, año, color, notas y kilometraje.
+- Datos del servicio: citas (fecha, hora y motivo), órdenes de servicio con diagnóstico, observaciones, trabajos y refacciones, mantenimientos programados, pagos (método, importe, estado y referencia), tickets y los avisos que el personal registra haberle dado (fecha, quién avisó y una nota).
+
+Del personal que usa el sistema:
+- Nombre completo, nombre de usuario, correo electrónico, rol, estado de la cuenta y contraseña guardada como hash (nunca en texto legible).
+- Aceptaciones de los términos (versión y fecha) y los registros de la bitácora.
+
+Datos técnicos: la dirección IP de la conexión se usa en la memoria del servidor para limitar los intentos de acceso y no se guarda en la base de datos. Durante la puesta en marcha puede anotarse temporalmente en el registro del servicio. Los proveedores de alojamiento pueden registrar datos técnicos de las conexiones conforme a sus propias políticas.
+
+No se solicitan datos personales sensibles. Los campos de notas y observaciones no deben usarse para anotarlos.
+Los importes y métodos de pago se registran porque son necesarios para cumplir la relación de servicio (artículo 9, fracción IV, de la Ley). No se solicitan ni se guardan datos de tarjeta ni de cuentas bancarias.
+
+3. Finalidades del tratamiento
+
+Finalidades necesarias, que no requieren su consentimiento porque derivan de la relación de servicio (artículo 9, fracción IV):
+- Agendar y atender citas.
+- Abrir y dar seguimiento a órdenes de servicio y conservar el historial del vehículo.
+- Registrar los pagos y emitir el ticket del servicio.
+- Comunicarle asuntos de un servicio en curso, por ejemplo que su vehículo está listo.
+- Controlar el acceso del personal y proteger la seguridad del sistema.
+
+Finalidad que requiere su consentimiento:
+- Enviarle recordatorios de mantenimiento futuro de su vehículo.
+
+El consentimiento puede ser tácito: se entiende otorgado cuando, tras ponerse a su disposición este aviso, usted no manifiesta lo contrario (artículo 7). El sistema no registra ese consentimiento: el taller lo atiende directamente. Motorix no envía mensajes por sí mismo; el personal se comunica con usted y anota que lo hizo.
+
+El taller no usa sus datos para publicidad de terceros ni los vende.
+
+4. Cómo limitar el uso o la divulgación de sus datos
+
+Puede pedir que no se le envíen recordatorios o que se limite el uso o la divulgación de sus datos escribiendo a d2339@huauchinango.tecnm.mx o en el domicilio del taller. La petición no tiene costo. El sistema no la aplica de forma automática: el taller la anota y la atiende manualmente.
+
+5. Derechos de acceso, rectificación, cancelación y oposición (ARCO)
+
+Usted, o su representante legal, puede pedir en cualquier momento acceder a sus datos, rectificarlos si son inexactos o incompletos, cancelarlos u oponerse a su tratamiento.
+
+Persona designada para tramitar las solicitudes: Raul Francisco.
+Medio: correo a d2339@huauchinango.tecnm.mx o escrito entregado en Calle Tulum, Col. Centro, Huauchinango, Puebla.
+
+La solicitud debe contener y acompañar (artículo 28):
+- Su nombre y su domicilio, o cualquier otro medio para recibir notificaciones.
+- Los documentos que acrediten su identidad o, en su caso, la identidad y la representación de quien actúa en su nombre.
+- La descripción clara y precisa de los datos sobre los que quiere ejercer el derecho, salvo cuando se trate del derecho de acceso.
+- El derecho ARCO que pretende ejercer, o lo que solicita.
+- Cualquier otro elemento o documento que facilite la localización de sus datos.
+Para rectificar datos, indique además los cambios que deben hacerse y aporte la documentación que los sustente.
+
+Plazos (artículo 31; los días son hábiles):
+- El taller le comunicará su determinación en un plazo máximo de 20 días hábiles desde que reciba la solicitud.
+- Si resulta procedente, la hará efectiva dentro de los 15 días hábiles siguientes a la fecha en que le comunique la respuesta.
+- Ambos plazos se podrán ampliar una sola vez, por un periodo igual, si las circunstancias del caso lo justifican.
+
+El acceso se cumple poniendo los datos a su disposición mediante copias o documentos electrónicos.
+
+El ejercicio de los derechos ARCO es gratuito; solo se pueden cobrar los costos de reproducción, copias o envío (artículo 34). Si usted entrega el medio para reproducir los datos, se le entregarán sin costo. Si repite una solicitud en menos de doce meses, el costo no será mayor a tres veces la Unidad de Medida y Actualización, salvo que haya cambios sustanciales a este aviso.
+
+El taller podrá negar total o parcialmente una solicitud en los casos del artículo 33, por ejemplo cuando no se acredite la identidad, los datos no estén en su posesión, se lesionen derechos de terceros, exista un impedimento legal o la petición ya se haya atendido; en todo caso le explicará el motivo en los plazos anteriores.
+
+La cancelación da lugar a un periodo de bloqueo, tras el cual se suprimen los datos; no procede cuando la Ley lo exceptúa (artículos 24 y 25). La rectificación puede hacerla el personal autorizado en el sistema. El sistema no tiene una función para borrar clientes, vehículos ni cuentas: la cancelación la atiende el responsable de forma manual. Las cuentas y los clientes pueden marcarse como inactivos.
+
+Si no recibe respuesta o no está conforme con ella, puede presentar una solicitud de protección de datos ante la Secretaría Anticorrupción y Buen Gobierno dentro de los 15 días hábiles siguientes a la fecha en que se le comunique la respuesta o, si no la recibe, a partir de que venza el plazo para darla (artículo 40).
+
+6. Revocación del consentimiento
+
+Puede revocar su consentimiento en cualquier momento, por los mismos medios y con los mismos requisitos y plazos de los derechos ARCO. La revocación no tiene efectos retroactivos y no alcanza a los tratamientos que la Ley permite sin consentimiento.
+
+7. Con quién se comparten sus datos
+
+Sus datos se alojan en servicios en la nube fuera de México, que actúan como personas encargadas por cuenta del taller:
+- TiDB Cloud, donde está la base de datos, en servidores de Estados Unidos (región us-west-2 de Amazon Web Services).
+- Render, donde funcionan el servidor y el sitio web.
+
+El taller no transfiere sus datos a terceros para finalidades propias de ellos. Solo se comunicarían a una autoridad cuando una disposición legal lo exija, o en los otros casos en que el artículo 36 permite una transferencia sin consentimiento.
+
+En esta demostración los pagos digitales son simulados y no se envían datos a proveedores de pago.
+
+Al usar la versión web, su navegador puede solicitar tipografías a servidores de Google, que reciben datos técnicos como la dirección IP.
+
+8. Medidas de seguridad
+
+- En el sitio publicado, la comunicación entre el navegador y el servidor usa HTTPS, y la conexión del servidor con la base de datos viaja cifrada.
+- El acceso exige una cuenta personal. La contraseña debe tener al menos 8 caracteres, con mayúscula, minúscula y número, y se guarda como hash.
+- Después de 10 intentos fallidos en 15 minutos desde un mismo origen, el sistema rechaza nuevos intentos de acceso y de cambio de contraseña hasta que termina ese periodo.
+- Cada rol ve solo sus funciones: administración y recepción gestionan clientes y vehículos; el personal mecánico consulta las órdenes que tiene asignadas y el historial de los vehículos.
+- La sesión se cierra por inactividad (30 minutos de forma predeterminada, ajustable entre 5 y 120). La versión web no guarda la sesión en el navegador.
+- Las acciones sensibles quedan en una bitácora.
+
+Si ocurriera una vulneración de seguridad que afecte de forma significativa sus derechos patrimoniales o morales, el taller le informará de inmediato para que pueda tomar medidas (artículo 19).
+
+9. Conservación de los datos
+
+Los datos se conservan mientras dure la relación de servicio y los plazos legales que correspondan. El sistema no los elimina automáticamente y la bitácora no se depura. El responsable puede hacer respaldos de la base, que se guardan fuera del código del proyecto y no se publican.
+
+10. Cambios a este aviso
+
+Los cambios se comunican publicando una versión nueva en esta página, con su número y fecha, y en el sistema, donde el personal debe aceptarla antes de seguir usándolo. Las personas clientes también pueden pedirla en el domicilio del taller o en el correo indicado.
+
+11. Autoridad y marco legal
+
+La autoridad en materia de protección de datos personales en posesión de particulares es la Secretaría Anticorrupción y Buen Gobierno. Este aviso se redactó conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada en el Diario Oficial de la Federación el 20 de marzo de 2025, con su última reforma del 14 de noviembre de 2025. Es un ejercicio académico y no sustituye la asesoría legal.

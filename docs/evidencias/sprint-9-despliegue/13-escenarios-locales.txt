@@ -1,0 +1,250 @@
+ESCENARIOS LOCALES CONTRA motorix_test (T091, pasos 6.1 a 6.5)
+
+Fecha: 2026-11-28 | Rama: 009-despliegue-cumplimiento | Sobre el commit 03c28af
+Ejecutados por el usuario, con los guiones del Sprint 7 sin editarlos. La API normal estuvo apagada; para
+P1 y P2 se encendió una temporal en los puertos 3055 y 3056, y P3 usa la suya.
+
+== Resultado ==
+P1 (E2 a E4, seeds hasta 010): TODO OK, 38 verificaciones.
+P2 (E5 a E7, seeds hasta 011): TODO OK, 71 verificaciones.
+P3 (E10 a E13, base recreada por el guion): 81/81, 81 líneas OK.
+Ningún escenario chocó con las reglas nuevas (límite de intentos, CORS o validación de arranque):
+no hubo que ajustar ninguna corrida. Al terminar, la API quedó apagada y motorix_test vacía (según el
+usuario y el propio guion P3).
+
+================ P1 ================
+===== E2 - Datos del taller en el ticket (CA-1) =====
+  OK    ADMIN guarda los datos del taller
+  OK    recepcion no puede editar la configuración (403)
+  OK    mecanico no puede editar la configuración (403)
+  OK    recepción crea una orden nueva para el ticket
+  OK    una línea sin tipo no incluye serviceTypeId
+  OK    el ticket nuevo muestra los datos nuevos del taller
+  OK    sin tipos, el ticket nuevo no muestra «Próximo servicio»
+  OK    cambiar la configuración NO cambia el ticket ya emitido
+  OK    el ticket de ejemplo 9001 conserva su instantánea
+  OK    un ticket anterior al sprint (sin instantánea) muestra los datos vigentes
+===== E3 - Márgenes y orden detenida (CA-2, CA-3) =====
+  OK    con los valores de respaldo, el mantenimiento 6 (vence en 10 días) es próximo
+  OK    con los valores de respaldo, la orden 3 (5 días sin cambio) está detenida
+  OK    ADMIN ajusta los márgenes (5 días, 500 km y 10 días)
+  OK    con margen de 5 días, el mantenimiento a 10 días ya no es próximo
+  OK    con 10 días de orden detenida, la orden 3 deja de estar detenida
+  OK    clientes por avisar usa el mismo margen
+  OK    la lista de Mantenimientos no cambia
+  OK    el panel de control no cambia (mantenimientos)
+  OK    valor fuera de límites {"margenProximoDias":0} → 400
+  OK    valor fuera de límites {"margenProximoDias":366} → 400
+  OK    valor fuera de límites {"margenProximoKm":99} → 400
+  OK    valor fuera de límites {"diasOrdenDetenida":91} → 400
+  OK    valor fuera de límites {"margenProximoDias":"abc"} → 400
+  OK    al volver a los valores de respaldo regresan los avisos del Sprint 6
+===== E4 - Catálogo, línea con tipo, próximo servicio y propuesta (CA-4, CA-5, CA-14) =====
+  OK    un nombre repetido (sin distinguir mayúsculas) se rechaza (409)
+  OK    un tipo sin intervalos se rechaza (400)
+  OK    ADMIN crea el tipo «Alineación y balanceo» (60 días y 8,000 km)
+  OK    recepción no administra el catálogo (403)
+  OK    recepción sí consulta los tipos activos
+  OK    recepción agrega una línea con el tipo
+  OK    el ticket muestra «Próximo servicio»: hoy + 60 días y 60,000 + 8,000 km
+  OK    la propuesta desde la orden coincide (fecha y kilometraje)
+  OK    el administrador guarda el mantenimiento con el kilometraje corregido
+  OK    ADMIN desactiva el tipo
+  OK    un tipo inactivo ya no se puede elegir (409)
+  OK    la línea existente conserva su tipo desactivado
+  OK    no existe forma de borrar un tipo (DELETE → 404)
+  OK    ADMIN ve el tipo inactivo con ?incluirInactivos=true
+Resultado: TODO OK
+
+================ P2 ================
+E5 - Términos y condiciones (CA-16 a CA-19)
+  OK    admin: sin aceptar recibe 403 TERMS_NOT_ACCEPTED
+  OK    recepcion: sin aceptar recibe 403 TERMS_NOT_ACCEPTED
+  OK    mecanico: sin aceptar recibe 403 TERMS_NOT_ACCEPTED
+  OK    recepcion sin aceptar: GET /api/clients → 403 TERMS_NOT_ACCEPTED
+  OK    recepcion sin aceptar: GET /api/orders → 403 TERMS_NOT_ACCEPTED
+  OK    recepcion sin aceptar: GET /api/notifications → 403 TERMS_NOT_ACCEPTED
+  OK    recepcion sin aceptar: GET /api/me → 403 TERMS_NOT_ACCEPTED
+  OK    mecanico sin aceptar: GET /api/terms/current responde 200
+  OK    mecanico sin aceptar: POST /api/auth/renew responde 200
+  OK    mecanico sin aceptar: POST /api/auth/logout responde 204
+  OK    admin: acepta la versión 1 (POST /api/terms/accept)
+  OK    admin: en el siguiente inicio de sesión ya no se vuelve a pedir
+  OK    recepcion: acepta la versión 1 (POST /api/terms/accept)
+  OK    recepcion: en el siguiente inicio de sesión ya no se vuelve a pedir
+  OK    mecanico: acepta la versión 1 (POST /api/terms/accept)
+  OK    mecanico: en el siguiente inicio de sesión ya no se vuelve a pedir
+  OK    la versión 1 cubre uso permitido, confidencialidad, cuentas personales y aviso de privacidad, y advierte que es plantilla
+  OK    recepcion no puede publicar términos (403 NO_AUTORIZADO)
+  OK    publicar textos de menos de 20 caracteres → 400 DATOS_INVALIDOS
+  OK    admin publica la versión 2
+  OK    admin: con la versión 2 vuelve a necesitar aceptar (incluido el autor)
+  OK    recepcion: con la versión 2 vuelve a necesitar aceptar (incluido el autor)
+  OK    mecanico: con la versión 2 vuelve a necesitar aceptar (incluido el autor)
+  OK    aceptar la versión 1 ya no es posible (409 TERMS_VERSION_OUTDATED)
+  OK    admin: acepta la versión 2
+  OK    recepcion: acepta la versión 2
+  OK    mecanico: acepta la versión 2
+  OK    admin ve la versión vigente (2) y 6 aceptaciones (3 cuentas × 2 versiones)
+  OK    recepcion no ve las aceptaciones (403)
+E6 - Bitácora (CA-20, CA-21)
+  OK    admin da de alta un usuario
+  OK    admin cambia el rol del usuario
+  OK    admin desactiva al usuario
+  OK    admin lo reactiva
+  OK    admin cambia un ajuste del taller
+  OK    admin crea una refacción
+  OK    admin cambia los precios de venta y de compra
+  OK    la bitácora muestra las 9 acciones del catálogo
+  OK    cada entrada trae fecha y usuario (null si no hay cuenta)
+  OK    el cambio del precio de compra aparece SIN importes
+  OK    el cambio del precio de venta muestra anterior → nuevo (100.00 → 120.00)
+  OK    el inicio de sesión fallido de una cuenta inexistente queda con usuario null
+  OK    ninguna entrada contiene hashes ni tokens
+  OK    ninguna entrada contiene las contraseñas usadas
+  OK    no existe POST /api/audit-log (404)
+  OK    no existe PUT /api/audit-log/1 (404)
+  OK    no existe PATCH /api/audit-log/1 (404)
+  OK    no existe DELETE /api/audit-log/1 (404)
+  OK    no existe GET /api/audit-log/export (404)
+  OK    recepcion recibe 403 en la bitácora
+  OK    mecanico recibe 403 en la bitácora
+  OK    el filtro por acción devuelve solo la publicación de términos
+  OK    un filtro de fecha inválido responde 400 DATOS_INVALIDOS
+E7 - Contraseñas y sesión por inactividad (CA-22, CA-23)
+  OK    contraseña de 7 caracteres → 400 CONTRASENA_INVALIDA
+  OK    contraseña sin mayúscula → 400 CONTRASENA_INVALIDA
+  OK    contraseña sin minúscula → 400 CONTRASENA_INVALIDA
+  OK    contraseña sin número → 400 CONTRASENA_INVALIDA
+  OK    una contraseña válida se acepta (204)
+  OK    se puede iniciar sesión con la contraseña nueva
+  OK    la contraseña anterior ya no sirve (401)
+  OK    se restaura la contraseña de ejemplo
+  OK    admin fija 5 minutos de inactividad
+  OK    4 minutos de inactividad se rechaza (rango 5 a 120)
+  OK    121 minutos de inactividad se rechaza (rango 5 a 120)
+  OK    el login informa inactividadMinutos 5 y el token dura 300 s
+  OK    POST /api/auth/renew entrega un token nuevo de 300 s
+  OK    la consulta de avisos no emite ni renueva ningún token (no mantiene la sesión)
+  OK    con el ajuste de vuelta a 30, el token vuelve a durar 1800 s
+  OK    un token inválido responde 401
+  OK    el usuario de prueba entra con su token (tras aceptar la versión 2)
+  OK    tras desactivar al usuario, su token deja de servir (401)
+  OK    tampoco puede renovarlo (401)
+  (Un token VENCIDO responde 401: lo cubre `session-renewal.test.js`; no se puede esperar la vigencia en un guion.)
+Resultado: TODO OK
+
+================ P3 ================
+Base recreada: motorix_test
+  OK    migraciones 001-023 aplicadas sin error
+  OK    seeds 001-012 aplicados sin error (corrida 1)
+  OK    schema_migrations tiene 23 migraciones
+  OK    la conexión del guion apunta a motorix_test
+  OK    las tres cuentas inician sesión y aceptan los términos (seed 011)
+
+===== E10 - Ingresos, servicios y productividad (CA-6, CA-7, CA-10) =====
+  OK    MES_ANTERIOR: ingresos = suma SQL de pagos COMPLETED (centavos exactos)
+  OK    MES_ANTERIOR: los pagos del seed 012 suman 4920.5
+  OK    MES_ANTERIOR: el desglose por método y por día suma el total
+  OK    MES_ANTERIOR: un mes completo se agrupa por día
+  OK    MES_ANTERIOR: servicios = líneas e importe SQL de órdenes cerradas
+  OK    MES_ANTERIOR: aparecen servicios con tipo y «Sin tipo»
+  OK    MES_ANTERIOR: el seed 012 aporta 5 líneas por 3180.5
+  OK    MES_ANTERIOR: dos mecánicos y «Sin asignar» al final
+  OK    MES_ANTERIOR: el seed 012 aporta 3 órdenes y 800 de mano de obra
+  OK    MES_ANTERIOR: las órdenes de productividad = órdenes cerradas del periodo
+  OK    MES_ACTUAL: ingresos = suma SQL de pagos COMPLETED (centavos exactos)
+  OK    MES_ACTUAL: los pagos del seed 012 suman 4730
+  OK    MES_ACTUAL: el desglose por método y por día suma el total
+  OK    MES_ACTUAL: un mes completo se agrupa por día
+  OK    MES_ACTUAL: servicios = líneas e importe SQL de órdenes cerradas
+  OK    MES_ACTUAL: aparecen servicios con tipo y «Sin tipo»
+  OK    MES_ACTUAL: el seed 012 aporta 5 líneas por 2770
+  OK    MES_ACTUAL: dos mecánicos y «Sin asignar» al final
+  OK    MES_ACTUAL: el seed 012 aporta 3 órdenes y 830 de mano de obra
+  OK    MES_ACTUAL: las órdenes de productividad = órdenes cerradas del periodo
+  OK    la orden 9107 está CANCELADA y no se cuenta en ningún reporte (verificado arriba por las sumas SQL)
+  OK    rango libre de un solo día: total igual a la suma SQL del día
+  OK    un rango sin pagos responde total 0 y listas vacías (estado vacío de la pantalla)
+  OK    fecha final anterior a la inicial: 400 RANGO_INVALIDO
+  OK    más de 366 días: 400 RANGO_INVALIDO
+  OK    recepcion: 403 en las 10 rutas de reportes (consulta y exportación)
+  OK    mecanico: 403 en las 10 rutas de reportes (consulta y exportación)
+  OK    sin sesión: 401
+
+===== E11 - Refacciones y rotación (CA-8, CA-11) =====
+  OK    MES_ANTERIOR: refacciones = líneas, ventas y costo SQL; margen = ventas − costo
+  OK    MES_ANTERIOR: las líneas «sin costo» no llevan costo ni margen (nunca 0)
+  OK    MES_ANTERIOR: el contador de líneas sin costo coincide con las filas
+  OK    MES_ANTERIOR: el margen total suma solo las líneas completas
+  OK    Mes anterior: DEM-SIN-COSTO «sin costo» y la batería «sin precio» quedan fuera de los totales
+  OK    MES_ACTUAL: refacciones = líneas, ventas y costo SQL; margen = ventas − costo
+  OK    MES_ACTUAL: las líneas «sin costo» no llevan costo ni margen (nunca 0)
+  OK    MES_ACTUAL: el contador de líneas sin costo coincide con las filas
+  OK    MES_ACTUAL: el margen total suma solo las líneas completas
+  OK    rotación: con existencia 0 sale «sin existencia» (sin rotación) y al final
+  OK    rotación: solo las agotadas van al final
+  OK    rotación: las salidas = suma SQL de movimientos OUT por refacción activa
+  OK    rotación: la refacción inactiva no aparece
+
+===== E12 - Exportación (CA-9) =====
+  OK    se crea una refacción de prueba con nombre «=HYPERLINK(...)»
+  OK    income: 200 y text/csv
+  OK    income: UTF-8 con BOM
+  OK    income: attachment con nombre motorix-…-desde-hasta.csv y no-store
+  OK    income: filas con CRLF, encabezado y datos
+  OK    services: 200 y text/csv
+  OK    services: UTF-8 con BOM
+  OK    services: attachment con nombre motorix-…-desde-hasta.csv y no-store
+  OK    services: filas con CRLF, encabezado y datos
+  OK    productivity: 200 y text/csv
+  OK    productivity: UTF-8 con BOM
+  OK    productivity: attachment con nombre motorix-…-desde-hasta.csv y no-store
+  OK    productivity: filas con CRLF, encabezado y datos
+  OK    parts: 200 y text/csv
+  OK    parts: UTF-8 con BOM
+  OK    parts: attachment con nombre motorix-…-desde-hasta.csv y no-store
+  OK    parts: filas con CRLF, encabezado y datos
+  OK    rotation: 200 y text/csv
+  OK    rotation: UTF-8 con BOM
+  OK    rotation: attachment con nombre motorix-…-desde-hasta.csv y no-store
+  OK    rotation: filas con CRLF, encabezado y datos
+  OK    parts: el CSV tiene encabezado + una fila por uso + fila Total (coincide con la pantalla)
+  OK    parts: la fila Total repite los totales de la pantalla
+  OK    parts: la línea sin costo lleva «sin costo» en Observación
+  OK    rotation: el CSV tiene encabezado + una fila por refacción activa
+  OK    rotation: el nombre «=HYPERLINK(...)» sale neutralizado con una comilla simple
+  OK    income: total + filas por día + filas por método (coincide con la pantalla)
+  OK    un rango sin datos exporta solo los encabezados
+  OK    un reporte inexistente responde 404 REPORT_NOT_FOUND
+  OK    exportar no escribe en la bitácora (decisión del usuario)
+  OK    la apertura en Excel (acentos y columnas) se verificó a mano con la captura s7-17-exportacion-csv.png
+
+===== E13 - Cierre (seed 012 dos veces; suites completas en T151) =====
+  OK    los seeds 001-012 se aplican sin error (corrida 2)
+  OK    la corrida 2 no duplica nada (conteos iguales; se excluyen bitácora y aceptaciones que crea la API, y refacciones y movimientos por la refacción de prueba de E12)
+  OK    órdenes, pagos y usos sin cambios tras la corrida 2
+  OK    siguen las 7 órdenes 9101-9107
+
+Resultado: 81/81 verificaciones OK. motorix_test quedó vacía.
+
+================ Guion de comprobaciones de solo lectura contra la API local (T088) ================
+Fecha: 2026-11-28 | Sobre el commit 03c28af, con cambios sin commit. Ejecutada por el usuario contra
+motorix_test (la suite la vacía antes y después). Comprueba que server/scripts/smoke-readonly.js emite
+solo las peticiones previstas, se detiene ante el primer acceso fallido y no cambia filas ni huellas.
+Además, las 18 pruebas de smoke-readonly-requests (servidores simulados, sin base) pasaron.
+
+(node:29232) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/smoke-readonly.test.js (5.041 s)
+  con todo correcto
+    √ pasan las 8 comprobaciones, solo con las peticiones previstas y sin cambiar ningún dato (1004 ms)
+    √ respeta --terminos-aceptados y tampoco cambia datos (1367 ms)
+  acceso fallido
+    √ se detiene en el primer fallo, que es lo único que queda registrado (180 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        5.122 s
+Ran all test suites matching /tests\\integration\\smoke-readonly.test/i.

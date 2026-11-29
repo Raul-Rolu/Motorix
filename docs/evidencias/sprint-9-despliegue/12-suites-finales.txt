@@ -1,0 +1,2354 @@
+SUITES COMPLETAS TRAS EL TRAMO 5 (T086)
+
+Fecha: 2026-11-28 | Rama: 009-despliegue-cumplimiento | Cambios sin commit sobre 169ec4a
+Base de pruebas: motorix_test en MySQL local
+
+== Resumen ==
+Servidor, corrida completa (npm test), ejecutada por el usuario: NO quedó toda en verde.
+Test Suites: 1 failed, 130 passed, 131 total
+Tests:       1 failed, 1678 passed, 1679 total
+Snapshots:   0 total
+Time:        324.631 s, estimated 451 s
+
+Servidor, la suite que falló, ejecutada sola por el usuario:
+Test Suites: 1 passed, 1 total
+Tests:       46 passed, 46 total
+Snapshots:   0 total
+Time:        15.948 s, estimated 16 s
+
+Cliente (flutter test), ejecutado por el asistente: +369: All tests passed!
+
+== Fallo intermitente (deuda D3 de tasks.md, pendiente para el reporte) ==
+Suite: tests/integration/notifications-calculo.test.js
+Prueba: «GET /api/notifications: forma de la respuesta (CA-1) › sin avisos devuelve { total: 0, noLeidos: 0, datos: [] }»
+Mensaje: Duplicate entry 'admin' for key 'users.username'
+
+Causa, comprobada en esta ocurrencia:
+- La suite solo vacía las tablas DESPUÉS de cada prueba (afterEach); su beforeAll prepara la base
+  pero no la vacía. Su primera prueba da por hecho que no existe ninguna cuenta.
+- motorix_test conservaba la carga de demostración local de los pasos 5.3 a 5.6 (3 cuentas, entre ellas
+  «admin», contadas después del paso 5.6) y nada la vació antes de la corrida completa.
+- En esta corrida fue la primera suite en ejecutarse, así que encontró esas cuentas. Sus limpiezas
+  vaciaron la base y las demás suites pasaron; sola, sobre la base ya vacía, pasa.
+Es intermitente porque depende de lo que haya en la base y del orden en que Jest ejecute las suites.
+No es un defecto de la aplicación ni de la carga de demostración.
+
+Alcance: según una revisión del código, 89 de las 97 suites que usan la base tampoco la vacían en
+beforeAll ni beforeEach; cualquiera que se ejecute primero sobre una base con datos puede fallar igual.
+Antecedente: docs/project-context.md registra un fallo aislado de esta misma suite en el Sprint 6, sin
+detalle guardado; esta causa es compatible, pero no se puede comprobar para aquella ocurrencia.
+Cómo evitarlo hoy: recrear motorix_test (pasos 1.2 y 1.3) antes de una corrida completa.
+Corrección propuesta (no aplicada): vaciar las tablas también al iniciar, en un solo lugar del helper
+(prepararBaseDePruebas).
+
+== Notas sobre las salidas ==
+Se guardaron completas, convertidas a UTF-8. Se quitaron los códigos de color y las líneas
+«System.Management.Automation.RemoteException» que añade PowerShell al redirigir, y las rutas del
+equipo se sustituyeron por <repo>.
+
+================ SALIDA 1: npm test (corrida completa) ================
+> motorix-server@0.1.0 test
+> node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand
+
+(node:28120) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/notifications-calculo.test.js (15.852 s)
+  GET /api/notifications: forma de la respuesta (CA-1)
+    × sin avisos devuelve { total: 0, noLeidos: 0, datos: [] } (116 ms)
+    √ un mantenimiento vencido por fecha genera MANTENIMIENTO:<id>:VENCIDO con el texto del contrato (366 ms)
+    √ un mantenimiento vencido por kilometraje indica los kilómetros superados (337 ms)
+    √ un mantenimiento cuyo umbral de fecha es hoy se anuncia como «vence hoy» (338 ms)
+    √ cada aviso expone solo los campos del contrato (320 ms)
+  orden y conteo (CA-1)
+    √ dentro del grupo el más vencido va primero y total = noLeidos (323 ms)
+  coincidencia con el panel de control y con la lista de Mantenimientos (CA-5)
+    √ los avisos de vencido coinciden con mantenimientos.vencidos del panel y con isOverdue de la lista (354 ms)
+  los avisos se derivan al consultar y no se copian a otra tabla (CA-2)
+    √ consultar no escribe nada: solo existe notification_reads y queda vacía (331 ms)
+    √ el aviso refleja de inmediato los datos reales: al completar el mantenimiento desaparece (322 ms)
+  mantenimiento próximo (FR-012, CA-3)
+    √ a 30 días del umbral de fecha es próximo, con el texto del contrato (326 ms)
+    √ a 31 días del umbral de fecha todavía no es próximo (308 ms)
+    √ a 1,000 km del umbral de kilometraje es próximo y a 1,001 km no (327 ms)
+    √ con ambos umbrales dentro del margen el detalle los menciona a los dos (330 ms)
+    √ un mantenimiento vencido es aviso de vencido y no de próximo (314 ms)
+    √ un mantenimiento CANCELLED cercano no genera aviso (322 ms)
+    √ un mantenimiento COMPLETED cercano no genera aviso (320 ms)
+    √ los próximos del centro son un subconjunto de mantenimientos.proximos del panel (332 ms)
+    √ dentro del grupo el más cercano va primero (315 ms)
+  cita del día (FR-011, CA-3)
+    √ una cita de hoy PROGRAMADA genera CITA:<id>:HOY con hora, cliente, placas y motivo (318 ms)
+    √ una cita de hoy CANCELADA no genera aviso (320 ms)
+    √ una cita de hoy COMPLETADA no genera aviso (316 ms)
+    √ las citas de otro día (ayer o mañana) no generan aviso de cita del día (330 ms)
+    √ las citas del día van ordenadas por hora (328 ms)
+  orden de presentación entre grupos
+    √ vencidos, próximos y citas aparecen en ese orden (307 ms)
+  stock bajo o agotado (FR-002, CA-3)
+    √ 0 < stock <= mínimo genera STOCK:<id>:BAJO con el texto del contrato (307 ms)
+    √ stock igual al mínimo ya es stock bajo (315 ms)
+    √ stock 0 genera STOCK:<id>:AGOTADO (304 ms)
+    √ una refacción inactiva o con stock por encima del mínimo no genera aviso (314 ms)
+    √ los agotados van primero y después los de menos existencias (319 ms)
+    √ al reponer el stock por encima del mínimo el aviso desaparece (325 ms)
+    √ al pasar de bajo a agotado la clave cambia (vuelve como no leído) (322 ms)
+    √ el stock va entre los vencidos y los próximos en el orden de presentación (338 ms)
+  coincidencia del stock con el panel de control y con el inventario (CA-5)
+    √ bajo + agotado = inventario.stockBajo del panel = refacciones activas con lowStock de GET /api/parts (321 ms)
+  orden detenida (FR-010, CA-3)
+    √ una orden RECIBIDO sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (309 ms)
+    √ una orden DIAGNOSTICO sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (319 ms)
+    √ una orden EN_REPARACION sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (315 ms)
+    √ una orden ESPERANDO_REFACCION sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (317 ms)
+    √ el plazo es estrictamente de más de 3 días (72 horas) (322 ms)
+    √ una orden TERMINADO nunca genera aviso de orden detenida (314 ms)
+    √ una orden ENTREGADO nunca genera aviso de orden detenida (317 ms)
+    √ una orden CANCELADA nunca genera aviso de orden detenida (314 ms)
+    √ cambiar el estado de la orden quita el aviso (334 ms)
+    √ editar motivo, notas o kilometraje no reinicia el plazo: el aviso sigue (317 ms)
+    √ reasignar el mecánico tampoco reinicia el plazo (322 ms)
+    √ la más antigua va primero dentro del grupo (336 ms)
+    √ las órdenes detenidas van entre los vencidos y el stock en el orden de presentación (322 ms)
+
+  ● GET /api/notifications: forma de la respuesta (CA-1) › sin avisos devuelve { total: 0, noLeidos: 0, datos: [] }
+
+    Duplicate entry 'admin' for key 'users.username'
+
+      45 |     ['mecanico', 'Mecánico', 'MECHANIC'],
+      46 |   ]) {
+    > 47 |     await getPool().query(
+         |                     ^
+      48 |       'INSERT INTO users (username, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)',
+      49 |       [username, `${username}@motorix.local`, hash, nombre, rol]
+      50 |     );
+
+      at prepararEntorno (tests/integration/notifications-calculo.test.js:47:21)
+      at Object.<anonymous> (tests/integration/notifications-calculo.test.js:102:24)
+
+PASS tests/integration/terms.test.js (15.014 s)
+  sin versión publicada
+    √ no hay compuerta: la vigente es null y las rutas de los módulos responden como antes (362 ms)
+  compuerta con una versión vigente
+    √ sin aceptación: 403 TERMS_NOT_ACCEPTED en una ruta de cada módulo (325 ms)
+    √ la compuerta también protege las rutas de escritura y las de ADMIN (325 ms)
+    √ las rutas exentas no exigen la aceptación (321 ms)
+    √ tras aceptar, las rutas responden normalmente y la compuerta es por usuario (325 ms)
+    √ sin token sigue siendo 401 y con token inválido también (315 ms)
+  GET /api/terms/current
+    √ devuelve la versión vigente con sus textos y si el usuario la aceptó (323 ms)
+    √ haber aceptado una versión anterior no cuenta para la vigente (330 ms)
+  POST /api/terms/accept
+    √ guarda usuario, versión y fecha (308 ms)
+    √ es idempotente: aceptar dos veces deja una sola aceptación (315 ms)
+    √ una versión anterior a la vigente responde 409 TERMS_VERSION_OUTDATED (315 ms)
+    √ una versión inexistente responde 404 RECURSO_NO_ENCONTRADO (308 ms)
+    √ el identificador undefined responde 400 DATOS_INVALIDOS (319 ms)
+    √ el identificador null responde 400 DATOS_INVALIDOS (313 ms)
+    √ el identificador 0 responde 400 DATOS_INVALIDOS (310 ms)
+    √ el identificador -1 responde 400 DATOS_INVALIDOS (312 ms)
+    √ el identificador 1.5 responde 400 DATOS_INVALIDOS (306 ms)
+    √ el identificador "1" responde 400 DATOS_INVALIDOS (309 ms)
+    √ el identificador "abc" responde 400 DATOS_INVALIDOS (312 ms)
+    √ el identificador true responde 400 DATOS_INVALIDOS (323 ms)
+    √ sin cuerpo responde 400 DATOS_INVALIDOS (317 ms)
+    √ sin versión publicada no hay nada que aceptar (404) (316 ms)
+  POST /api/terms (publicar)
+    √ numera con máximo + 1, responde 201 y deja la nueva como vigente (321 ms)
+    √ la primera versión es la 1 (312 ms)
+    √ exige aceptarla a todos, incluido el autor (356 ms)
+    √ con la compuerta activa, publicar exige que el ADMIN haya aceptado la vigente (310 ms)
+    √ registra TERMS_PUBLISHED en la bitácora con la versión y el autor (319 ms)
+    √ límites de longitud: 20 y 20,000 se aceptan (320 ms)
+    √ términos con 19 caracteres → 400 DATOS_INVALIDOS y no se guarda nada (311 ms)
+    √ aviso con 19 caracteres → 400 DATOS_INVALIDOS y no se guarda nada (321 ms)
+    √ términos con 20,001 caracteres → 400 DATOS_INVALIDOS y no se guarda nada (317 ms)
+    √ aviso con 20,001 caracteres → 400 DATOS_INVALIDOS y no se guarda nada (308 ms)
+    √ términos solo con espacios → 400 DATOS_INVALIDOS y no se guarda nada (311 ms)
+    √ sin términos → 400 DATOS_INVALIDOS y no se guarda nada (305 ms)
+    √ sin aviso → 400 DATOS_INVALIDOS y no se guarda nada (308 ms)
+    √ términos que no son texto → 400 DATOS_INVALIDOS y no se guarda nada (319 ms)
+    √ cuerpo vacío → 400 DATOS_INVALIDOS y no se guarda nada (305 ms)
+  GET /api/terms/acceptances
+    √ lista las aceptaciones con usuario, versión y fecha, y la vigente (328 ms)
+    √ sin aceptaciones ni versiones: lista vacía y vigente null (321 ms)
+    √ pagina de 50 en 50 (389 ms)
+    √ la página "0" responde 400 DATOS_INVALIDOS (316 ms)
+    √ la página "-1" responde 400 DATOS_INVALIDOS (320 ms)
+    √ la página "abc" responde 400 DATOS_INVALIDOS (315 ms)
+    √ la página "1.5" responde 400 DATOS_INVALIDOS (305 ms)
+  seguridad del cierre de sesión y de la renovación
+    √ un usuario desactivado sigue recibiendo 401 en las rutas exentas (319 ms)
+
+PASS tests/integration/audit-log.test.js (14.241 s)
+  inicios de sesión fallidos (LOGIN_FAILED)
+    √ cuenta inexistente: usuario nulo y el identificador tecleado; la respuesta no cambia (346 ms)
+    √ cuenta existente con contraseña incorrecta: queda el usuario de la cuenta (377 ms)
+    √ cuenta inactiva: también se registra, con el usuario de la cuenta (316 ms)
+    √ un inicio de sesión correcto NO genera entrada (373 ms)
+    √ un identificador de 100 caracteres se registra completo y la contraseña nunca se guarda (317 ms)
+    √ un identificador de más de 100 caracteres ya lo rechaza la validación del login (400) y no es un fallo de credenciales (314 ms)
+  usuarios
+    √ el alta registra USER_CREATED con quién y el rol, sin la contraseña ni el hash (384 ms)
+    √ una alta rechazada (contraseña inválida o duplicado) no genera entrada (380 ms)
+    √ baja y reactivación registran USER_DEACTIVATED y USER_REACTIVATED; repetir el mismo estado no registra (336 ms)
+    √ un cambio de rol registra USER_ROLE_CHANGED; editar sin cambiar el rol no registra (319 ms)
+  configuración
+    √ registra SETTINGS_UPDATED con las claves modificadas (314 ms)
+    √ guardar valores que no cambian (incluido el respaldo) no registra nada; solo cuentan las claves que sí cambiaron (314 ms)
+    √ un guardado rechazado (400) no registra nada (309 ms)
+  precios de refacciones
+    √ un cambio del precio de venta registra anterior → nuevo (330 ms)
+    √ un cambio del precio de compra registra que cambió SIN importes (329 ms)
+    √ cambiar ambos precios registra dos entradas; guardar los mismos valores o editar otros campos no registra (336 ms)
+    √ dejar el precio de venta pendiente (null) se registra como «sin precio» (327 ms)
+    √ el alta de una refacción con precios no genera entrada (310 ms)
+  consulta de la bitácora
+    √ forma de la respuesta: página, total, usuario con nombre y entidad (320 ms)
+    √ sin entradas: lista vacía y una sola página (310 ms)
+    √ pagina de 50 en 50 con el orden de más reciente a más antiguo (326 ms)
+    √ filtra por rango de fechas inclusivo (hora local) (340 ms)
+    √ filtra por usuario y por acción (325 ms)
+    √ un filtro inválido ?desde=ayer responde 400 DATOS_INVALIDOS (314 ms)
+    √ un filtro inválido ?hasta=2026-13-45 responde 400 DATOS_INVALIDOS (313 ms)
+    √ un filtro inválido ?desde=2026-11-20&hasta=2026-11-01 responde 400 DATOS_INVALIDOS (312 ms)
+    √ un filtro inválido ?usuarioId=abc responde 400 DATOS_INVALIDOS (310 ms)
+    √ un filtro inválido ?usuarioId=0 responde 400 DATOS_INVALIDOS (309 ms)
+    √ un filtro inválido ?accion=BORRAR_TODO responde 400 DATOS_INVALIDOS (310 ms)
+    √ un filtro inválido ?pagina=0 responde 400 DATOS_INVALIDOS (312 ms)
+    √ un filtro inválido ?pagina=-1 responde 400 DATOS_INVALIDOS (310 ms)
+    √ un filtro inválido ?pagina=uno responde 400 DATOS_INVALIDOS (303 ms)
+  la bitácora no se edita, borra ni exporta
+    √ post /api/audit-log no existe (404) (309 ms)
+    √ put /api/audit-log/1 no existe (404) (320 ms)
+    √ patch /api/audit-log/1 no existe (404) (314 ms)
+    √ delete /api/audit-log/1 no existe (404) (321 ms)
+    √ delete /api/audit-log no existe (404) (317 ms)
+    √ get /api/audit-log/export no existe (404) (315 ms)
+    √ get /api/audit-log/1 no existe (404) (326 ms)
+  ningún secreto llega a la bitácora (CA-21)
+    √ tras recorrer todas las acciones, ninguna entrada contiene contraseñas, hashes ni tokens (490 ms)
+  fallas al escribir la bitácora
+    √ registrar nunca lanza: ante un error de base de datos lo registra en el log del servidor (10 ms)
+    √ si la bitácora falla, la operación principal sigue funcionando (423 ms)
+
+PASS tests/integration/injection-search.test.js (8.749 s)
+  parámetros de búsqueda (consulta)
+    √ citas: texto (261 ms)
+    √ citas: fecha (205 ms)
+    √ órdenes: texto (221 ms)
+    √ órdenes: estado (203 ms)
+    √ refacciones: q (203 ms)
+    √ refacciones: pending-price (197 ms)
+    √ mantenimientos: vehicleId (198 ms)
+    √ mantenimientos: status (209 ms)
+    √ clientes: incluirInactivos (203 ms)
+    √ catálogo: incluirInactivos (216 ms)
+    √ bitácora: accion (205 ms)
+    √ bitácora: usuarioId (198 ms)
+    √ bitácora: desde (211 ms)
+    √ bitácora: pagina (198 ms)
+    √ propuesta: orderId (201 ms)
+    √ el historial del vehículo: order (203 ms)
+    √ una búsqueda legítima SÍ encuentra lo que existe (la protección no rompe la búsqueda) (169 ms)
+  parámetros de ruta (:id)
+    √ cliente (217 ms)
+    √ vehículo (204 ms)
+    √ historial del vehículo (190 ms)
+    √ orden (192 ms)
+    √ pagos de la orden (202 ms)
+    √ cita (201 ms)
+    √ usuario (200 ms)
+    √ movimientos de la refacción (196 ms)
+    √ ticket (198 ms)
+    √ pago (186 ms)
+  inicio de sesión y cuerpos de peticiones
+    √ una inyección en el usuario o la contraseña NUNCA inicia sesión (1026 ms)
+    √ un texto con comillas y SQL se guarda literalmente (parámetros) y las tablas quedan intactas (194 ms)
+    √ un cuerpo JSON mal formado responde 400 sin trazas (15 ms)
+  filtros con formato incorrecto
+    √ /api/appointments?fecha=2026-13-45 responde 400 sin error interno (168 ms)
+    √ /api/appointments?fecha=2026-02-31 responde 400 sin error interno (212 ms)
+    √ /api/appointments?fecha=ayer responde 400 sin error interno (170 ms)
+    √ /api/maintenances?vehicleId=abc responde 400 sin error interno (171 ms)
+    √ /api/orders/0 responde 400 sin error interno (160 ms)
+    √ /api/orders/-1 responde 400 sin error interno (169 ms)
+    √ /api/orders/1.5 responde 400 sin error interno (166 ms)
+    √ /api/clients/99999999999999999999 responde 400 sin error interno (164 ms)
+
+PASS tests/integration/client-notices.test.js (8.998 s)
+  lista de clientes por avisar (FR-014, CA-10)
+    √ incluye orden terminada, cita de mañana y mantenimiento con cliente, teléfono, vehículo y motivo (360 ms)
+    √ ADMIN también ve la lista (311 ms)
+    √ sin hechos devuelve una lista vacía (326 ms)
+    √ solo cuentan las órdenes TERMINADO (no entregadas, canceladas ni en trabajo) (328 ms)
+    √ solo cuentan las citas PROGRAMADAS de mañana (no hoy, ayer, pasado mañana ni canceladas o completadas) (320 ms)
+    √ solo cuentan los mantenimientos pendientes vencidos o próximos (324 ms)
+    √ si la orden terminada se entrega antes de avisar al cliente, el motivo desaparece (326 ms)
+  marcar a un cliente como avisado (FR-015, CA-11)
+    √ guarda quién, cuándo y la nota, y saca el hecho de la lista (328 ms)
+    √ la nota es opcional (sin nota queda en null) y admite hasta 255 caracteres (336 ms)
+    √ una nota de 256 caracteres se rechaza (400) y no se registra nada (318 ms)
+    √ rechaza sin cuerpo con 400 DATOS_INVALIDOS (311 ms)
+    √ rechaza sin tipo con 400 DATOS_INVALIDOS (315 ms)
+    √ rechaza tipo fuera del catálogo con 400 DATOS_INVALIDOS (316 ms)
+    √ rechaza sin hechoId con 400 DATOS_INVALIDOS (315 ms)
+    √ rechaza hechoId no numérico con 400 DATOS_INVALIDOS (312 ms)
+    √ rechaza hechoId cero con 400 DATOS_INVALIDOS (314 ms)
+    √ rechaza hechoId negativo con 400 DATOS_INVALIDOS (318 ms)
+    √ rechaza nota que no es texto con 400 DATOS_INVALIDOS (312 ms)
+    √ avisar dos veces el mismo hecho responde 409 CLIENT_NOTICE_DUPLICATE con quién y cuándo, sin duplicar (323 ms)
+    √ dos solicitudes simultáneas del mismo hecho producen un solo registro (restricción única) (337 ms)
+    √ un hecho que no está pendiente responde 409 CLIENT_NOTICE_NOT_PENDING y no se registra (346 ms)
+    √ el tipo del aviso debe corresponder al hecho: una orden no se avisa como cita (310 ms)
+  qué cuenta como el mismo hecho y qué como un hecho nuevo (CA-11)
+    √ un mantenimiento avisado como próximo que pasa a vencido es el mismo hecho: no vuelve a la lista (320 ms)
+    √ un mantenimiento nuevo (otro registro) del mismo vehículo sí aparece (313 ms)
+    √ otra orden terminada o otra cita del mismo cliente reaparecen como hechos nuevos (330 ms)
+    √ un aviso de un tipo no afecta a un hecho de otro tipo con el mismo identificador (318 ms)
+
+PASS tests/contract/notifications-roles.test.js (12.381 s)
+  autenticación
+    √ sin token responde 401 (15 ms)
+    √ con un token inválido responde 401 (8 ms)
+  forma de la respuesta por rol
+    √ admin recibe 200 con { total, noLeidos, datos } (338 ms)
+    √ recepcion recibe 200 con { total, noLeidos, datos } (320 ms)
+    √ mecanico recibe 200 con { total, noLeidos, datos } (347 ms)
+    √ admin recibe el mantenimiento vencido (316 ms)
+    √ recepcion recibe el mantenimiento vencido (328 ms)
+    √ el mecánico no recibe avisos de mantenimiento (solo los de sus órdenes) (323 ms)
+  recepción: mantenimientos y citas, nunca stock (CA-4)
+    √ RECEPTIONIST recibe vencido, próximo y cita del día (334 ms)
+    √ RECEPTIONIST no recibe ninguna clave STOCK: aunque existan refacciones en alerta (324 ms)
+    √ ADMIN recibe los mismos mantenimientos y citas que recepción (330 ms)
+    √ el mecánico no recibe mantenimientos ni citas (320 ms)
+  stock: ADMIN lo ve; RECEPTIONIST y MECHANIC no lo reciben ni se calcula para ellos (CA-4)
+    √ ADMIN recibe los avisos de stock bajo y agotado (329 ms)
+    √ recepcion no recibe ningún aviso de stock (320 ms)
+    √ mecanico no recibe ningún aviso de stock (321 ms)
+    √ para RECEPTIONIST y MECHANIC ni siquiera se consulta la tabla de refacciones (337 ms)
+  órdenes detenidas: ADMIN y RECEPTIONIST reciben todas (CA-4)
+    √ admin recibe las órdenes detenidas de cualquier mecánico y las no asignadas (399 ms)
+    √ recepcion recibe las órdenes detenidas de cualquier mecánico y las no asignadas (398 ms)
+    √ una orden reciente (3 días o menos) no se envía a nadie (328 ms)
+  mecánico: solo órdenes detenidas asignadas a él (CA-4)
+    √ recibe solo las órdenes detenidas asignadas a él y ningún otro tipo de aviso (492 ms)
+    √ cada mecánico recibe solo las suyas (485 ms)
+    √ una orden detenida sin mecánico no se devuelve a ningún mecánico (503 ms)
+    √ reasignar la orden cambia el destinatario del aviso (486 ms)
+    √ sin órdenes propias detenidas recibe una lista vacía (322 ms)
+    √ para el mecánico no se ejecutan las consultas de otros tipos de aviso (476 ms)
+  clientes por avisar: MECHANIC recibe 403 validado en el backend (CA-10)
+    √ sin token responde 401 en ambas rutas (9 ms)
+    √ MECHANIC recibe 403 NO_AUTORIZADO al listar y al marcar, y no se registra nada (315 ms)
+    √ admin está autorizado a listar (336 ms)
+    √ recepcion está autorizado a listar (308 ms)
+    √ admin está autorizado a marcar (un hecho inexistente responde 409, no 403) (320 ms)
+    √ recepcion está autorizado a marcar (un hecho inexistente responde 409, no 403) (317 ms)
+    √ el rol sale solo del token: un rol en la petición no abre la ruta al mecánico (321 ms)
+  el rol y el usuario se toman solo del token (nada de la petición los cambia)
+    √ admin recibe lo mismo con parámetros, cabeceras o cuerpo que pretenden otro rol (348 ms)
+    √ recepcion recibe lo mismo con parámetros, cabeceras o cuerpo que pretenden otro rol (357 ms)
+    √ mecanico recibe lo mismo con parámetros, cabeceras o cuerpo que pretenden otro rol (326 ms)
+    √ el mecánico no obtiene avisos de administración aunque lo pida de varias formas (320 ms)
+
+PASS tests/integration/notifications-lectura.test.js (7.327 s)
+  marcar un aviso como leído
+    √ guarda la lectura para el usuario autenticado y baja el contador (367 ms)
+    √ la lectura es por usuario: otro usuario sigue viendo el aviso como no leído (346 ms)
+    √ la lectura persiste: una nueva sesión del mismo usuario la conserva (404 ms)
+    √ es idempotente: marcar dos veces no duplica ni falla (323 ms)
+    √ el usuario sale solo del token: un userId en el cuerpo o en la consulta no cambia de quién es la lectura (335 ms)
+    √ sin token responde 401 (7 ms)
+  validación de la clave (400 DATOS_INVALIDOS)
+    √ rechaza sin cuerpo (313 ms)
+    √ rechaza sin clave (319 ms)
+    √ rechaza clave vacía (312 ms)
+    √ rechaza clave que no es texto (310 ms)
+    √ rechaza clave sin el formato TIPO:ID:ESTADO (307 ms)
+    √ rechaza clave de más de 80 caracteres (309 ms)
+    √ rechaza tipo desconocido (312 ms)
+  la clave debe ser un aviso vigente del propio usuario (404 NOTIFICATION_NOT_FOUND)
+    √ una clave inexistente no se guarda (320 ms)
+    √ un aviso que ya no aplica (mantenimiento completado) no se puede marcar (319 ms)
+    √ un aviso con el estado equivocado no existe (el mantenimiento es próximo, no vencido) (321 ms)
+    √ un aviso de un tipo que el rol no ve no se puede marcar (mecánico y mantenimiento; recepción y stock) (333 ms)
+    √ el mecánico puede marcar los avisos de sus órdenes pero no los de otro mecánico (392 ms)
+  vigencia de la lectura (CA-6)
+    √ si la condición deja de cumplirse el aviso desaparece; si reaparece con el mismo estado sigue leído (331 ms)
+    √ si el aviso cambia de estado (próximo → vencido) vuelve como no leído (380 ms)
+    √ si el stock pasa de bajo a agotado el aviso vuelve como no leído (332 ms)
+
+PASS tests/integration/check-schema.test.js (8.702 s)
+  informe del esquema
+    √ registra las 23 migraciones y la firma es estable entre dos corridas (650 ms)
+    √ --conteos cuenta las filas por tabla (305 ms)
+    √ --huellas es estable sin cambios y varía al actualizar una fila sin variar los conteos (928 ms)
+    √ --probar-restricciones comprueba cada llave foránea y CHECK sin dejar filas (329 ms)
+    √ --probar-restricciones se rechaza fuera de una base de pruebas, sin conectarse (62 ms)
+  comparación
+    √ --comparar termina bien con firmas iguales y falla ante una columna distinta (416 ms)
+  bases vacías y variantes
+    √ funciona sobre una base vacía (472 ms)
+    √ las variantes TiDB producen en MySQL el mismo esquema que los originales (3700 ms)
+
+PASS tests/contract/rate-limit.contract.test.js (7.639 s)
+  límite de intentos
+    √ tras 10 fallos, el intento 11 responde 429 con el mensaje en español (896 ms)
+    √ bloqueado, responde igual exista o no la cuenta y no escribe en la bitácora (852 ms)
+    √ los inicios de sesión correctos no cuentan (1743 ms)
+    √ el inicio de sesión y el cambio de contraseña comparten el contador (561 ms)
+    √ las demás rutas no se ven afectadas (929 ms)
+    √ detrás de un proxy de confianza, otro origen puede entrar (927 ms)
+    √ sin proxy de confianza, una cabecera X-Forwarded-For falsa no cambia el origen (859 ms)
+    √ las pruebas pueden ajustar el límite solo al crear la aplicación (247 ms)
+
+PASS tests/integration/service-types.test.js (10.66 s)
+  alta, edición y consulta
+    √ el administrador crea un tipo con días y km y queda activo (333 ms)
+    √ se aceptan tipos con solo días o solo km (318 ms)
+    √ un nombre repetido, sin distinguir mayúsculas, responde 409 SERVICE_TYPE_DUPLICATE (317 ms)
+    √ sin ningún intervalo → 400 DATOS_INVALIDOS y no se guarda (315 ms)
+    √ intervalos nulos → 400 DATOS_INVALIDOS y no se guarda (312 ms)
+    √ nombre vacío → 400 DATOS_INVALIDOS y no se guarda (327 ms)
+    √ nombre de más de 80 caracteres → 400 DATOS_INVALIDOS y no se guarda (306 ms)
+    √ días en cero → 400 DATOS_INVALIDOS y no se guarda (310 ms)
+    √ días negativos → 400 DATOS_INVALIDOS y no se guarda (310 ms)
+    √ días mayores a 3,650 → 400 DATOS_INVALIDOS y no se guarda (320 ms)
+    √ km mayores a 500,000 → 400 DATOS_INVALIDOS y no se guarda (316 ms)
+    √ días decimales → 400 DATOS_INVALIDOS y no se guarda (314 ms)
+    √ km en texto → 400 DATOS_INVALIDOS y no se guarda (311 ms)
+    √ PUT edita el tipo; un tipo inexistente responde 404 SERVICE_TYPE_NOT_FOUND (329 ms)
+    √ editar a un nombre que ya tiene otro tipo responde 409; conservar el propio nombre es válido (322 ms)
+  desactivación y consulta por rol
+    √ desactivar y reactivar con PATCH; el tipo no se borra y no existe DELETE (326 ms)
+    √ PATCH con un valor que no es booleano responde 400 (309 ms)
+    √ GET devuelve solo los activos por omisión, ordenados por nombre, a los tres roles (352 ms)
+    √ con ?incluirInactivos=true el administrador ve también los inactivos (314 ms)
+  líneas de servicio con tipo (FR-007)
+    √ una línea de servicio guarda un tipo activo y el detalle de la orden lo expone (355 ms)
+    √ el mecánico asignado también puede elegir un tipo activo en su orden (331 ms)
+    √ las líneas sin tipo NO incluyen serviceTypeId (respuestas existentes sin cambios) (332 ms)
+    √ un tipo inexistente responde 404 SERVICE_TYPE_NOT_FOUND y no agrega la línea (314 ms)
+    √ un tipo inactivo responde 409 SERVICE_TYPE_INACTIVE (333 ms)
+    √ un tipo en una línea de mano de obra se rechaza con 400 (333 ms)
+    √ un serviceTypeId inválido ("abc") responde 400 (314 ms)
+    √ un serviceTypeId inválido (0) responde 400 (333 ms)
+    √ un serviceTypeId inválido (-1) responde 400 (329 ms)
+    √ un serviceTypeId inválido (1.5) responde 400 (307 ms)
+    √ desactivar un tipo usado conserva el tipo en las líneas existentes (346 ms)
+    √ editar un tipo no altera las líneas ya registradas (338 ms)
+
+PASS tests/contract/no-exposure.test.js (6.545 s)
+  √ el inicio de sesión devuelve un token pero nunca el hash ni la contraseña (637 ms)
+  √ la renovación devuelve solo el token nuevo y la vigencia (358 ms)
+  lecturas con cada rol
+    √ admin: ninguna respuesta expone hashes, tokens ni (salvo ADMIN) el precio de compra (455 ms)
+    √ recepcion: ninguna respuesta expone hashes, tokens ni (salvo ADMIN) el precio de compra (446 ms)
+    √ mecanico: ninguna respuesta expone hashes, tokens ni (salvo ADMIN) el precio de compra (445 ms)
+    √ prueba no vacía: ADMIN sí ve el precio de compra y los demás roles lo reciben sin él (357 ms)
+    √ los permisos: usuarios solo ADMIN; tickets solo ADMIN y RECEPTIONIST (364 ms)
+    √ el mecánico asignado ve su orden con las refacciones y sus precios de venta, pero no el de compra (360 ms)
+  altas y cambios (respuestas de escritura)
+    √ ADMIN: crear, editar y desactivar usuarios no devuelve hash ni contraseña (485 ms)
+    √ ADMIN: crear y editar refacciones responde con el precio de compra solo a ADMIN (y nunca hashes ni tokens) (365 ms)
+    √ recepcion no puede crear ni editar refacciones ni usuarios (403) y el rechazo no filtra datos (353 ms)
+    √ mecanico no puede crear ni editar refacciones ni usuarios (403) y el rechazo no filtra datos (352 ms)
+    √ cambiar la contraseña responde sin cuerpo (204) y no devuelve la nueva ni el hash (498 ms)
+  errores
+    √ un error de autenticación o de datos no expone trazas, hashes ni tokens (424 ms)
+
+PASS tests/contract/parts-role-visibility.test.js
+  GET /api/parts: el precio de compra solo llega al administrador (CA-3)
+    √ el listado (385 ms)
+    √ el filtro ?pending-price=true (350 ms)
+    √ la búsqueda ?q= (341 ms)
+    √ el administrador recibe el valor del precio de compra (350 ms)
+  otras rutas que devuelven datos de refacciones (CA-3)
+    √ el detalle de orden no incluye el precio de compra con ningún rol (373 ms)
+    √ POST y DELETE /api/orders/:id/parts no devuelven el precio de compra (350 ms)
+    √ el ticket no incluye el precio de compra (ADMIN y RECEPTIONIST; el mecánico no lo consulta) (369 ms)
+    √ el historial de movimientos es solo de administración y no filtra el precio de compra (346 ms)
+  escritura de categoría, marca y precio de compra solo para ADMIN (CA-4)
+    √ recepcion no puede dar de alta ni modificar esos datos (403 NO_AUTORIZADO) (349 ms)
+    √ mecanico no puede dar de alta ni modificar esos datos (403 NO_AUTORIZADO) (347 ms)
+
+PASS tests/integration/password-policy.test.js (5.446 s)
+  al crear un usuario
+    √ rechaza una contraseña menos de 8 caracteres con 400 y el mensaje de la regla; no crea al usuario (185 ms)
+    √ rechaza una contraseña sin mayúscula con 400 y el mensaje de la regla; no crea al usuario (163 ms)
+    √ rechaza una contraseña sin minúscula con 400 y el mensaje de la regla; no crea al usuario (171 ms)
+    √ rechaza una contraseña sin número con 400 y el mensaje de la regla; no crea al usuario (166 ms)
+    √ rechaza una contraseña solo números con 400 y el mensaje de la regla; no crea al usuario (154 ms)
+    √ rechaza una contraseña solo espacios y letras minúsculas con 400 y el mensaje de la regla; no crea al usuario (163 ms)
+    √ rechaza una contraseña ausente o que no es texto (undefined) (159 ms)
+    √ rechaza una contraseña ausente o que no es texto (null) (159 ms)
+    √ rechaza una contraseña ausente o que no es texto ("") (163 ms)
+    √ rechaza una contraseña ausente o que no es texto (12345678) (161 ms)
+    √ rechaza una contraseña ausente o que no es texto (["Abcdefg123"]) (158 ms)
+    √ acepta una contraseña válida y en la base queda solo su hash bcrypt, distinto del texto (384 ms)
+    √ el límite exacto: 8 caracteres con las tres clases es válido (237 ms)
+  al cambiar la contraseña propia
+    √ rechaza una contraseña nueva menos de 8 caracteres con 400 CONTRASENA_INVALIDA y el mensaje de la regla (236 ms)
+    √ rechaza una contraseña nueva sin mayúscula con 400 CONTRASENA_INVALIDA y el mensaje de la regla (227 ms)
+    √ rechaza una contraseña nueva sin minúscula con 400 CONTRASENA_INVALIDA y el mensaje de la regla (235 ms)
+    √ rechaza una contraseña nueva sin número con 400 CONTRASENA_INVALIDA y el mensaje de la regla (233 ms)
+    √ rechaza una contraseña nueva solo números con 400 CONTRASENA_INVALIDA y el mensaje de la regla (235 ms)
+    √ rechaza una contraseña nueva solo espacios y letras minúsculas con 400 CONTRASENA_INVALIDA y el mensaje de la regla (227 ms)
+    √ con una contraseña válida responde 204, guarda solo el hash y la anterior deja de servir (468 ms)
+    √ con la contraseña actual incorrecta responde 401 y no cambia nada (312 ms)
+  cuentas sembradas
+    √ las contraseñas documentadas cumplen la política (no se obliga a cambiarlas) (4 ms)
+    √ el seed 001 guarda hashes bcrypt que corresponden a esas contraseñas (217 ms)
+
+PASS tests/integration/publish-terms.test.js
+  publicación
+    √ en una base sin versiones inserta directamente la 2 con los textos del repositorio (358 ms)
+    √ con la versión 1 publicada agrega la 2 sin modificar la 1 ni sus aceptaciones (342 ms)
+    √ sin cuenta admin publica sin autor (271 ms)
+    √ repetida con el mismo texto no hace nada (509 ms)
+    √ se detiene sin escribir si existe una versión 2 con otro contenido (258 ms)
+    √ se detiene sin escribir si existe una versión posterior sin la 2 (255 ms)
+    √ sin --confirmar muestra el destino y no escribe (67 ms)
+    √ con otra base muestra el destino y no escribe (68 ms)
+    √ tras publicar, las cuentas deben aceptar la versión 2 antes de usar el sistema (453 ms)
+
+PASS tests/integration/maintenance-proposal.test.js (5.415 s)
+  √ propone fecha (hoy + días) y kilometraje (entrada + km) del tipo de la orden (435 ms)
+  √ un tipo solo con días propone solo fecha y uno solo con km propone solo kilometraje (405 ms)
+  √ con varios tipos toma el menor intervalo de cada dimensión y nombra el de menor intervalo en días (404 ms)
+  √ un tipo ya desactivado sigue proponiendo (es el tipo de la línea) (403 ms)
+  √ una orden sin tipos (líneas sin tipo o sin líneas) responde propuesta null (405 ms)
+  √ no crea ningún mantenimiento (393 ms)
+  validación y permisos
+    √ orderId ausente o no numérico responde 400 DATOS_INVALIDOS (386 ms)
+    √ una orden inexistente responde 404 ORDEN_NO_ENCONTRADA (391 ms)
+    √ el mecánico asignado puede proponer desde su orden (401 ms)
+    √ otro mecánico recibe 403 FORBIDDEN_ORDER (398 ms)
+    √ la recepción recibe 403 NO_AUTORIZADO y sin token es 401 (389 ms)
+  la ruta no interfiere con las existentes
+    √ GET /api/maintenances y el alta siguen funcionando y el alta no requiere la propuesta (396 ms)
+
+PASS tests/integration/notifications-margenes.test.js (5.072 s)
+  sin valores guardados: los resultados del Sprint 6 (CA-3)
+    √ próximo a 30 días o 1,000 km y orden detenida a más de 3 días (361 ms)
+  con márgenes guardados el centro de notificaciones los respeta (CA-2)
+    √ 15 días, 500 km y 5 días de orden detenida (349 ms)
+    √ un margen mayor amplía lo que es próximo (341 ms)
+    √ el detalle del aviso próximo solo menciona los umbrales dentro del margen configurado (337 ms)
+    √ la recepción y el mecánico ven los mismos resultados configurados (336 ms)
+  la lista de clientes por avisar usa los mismos márgenes (CA-2)
+    √ el mantenimiento a 25 días está en la lista con 30 días y sale con 15 (354 ms)
+  la lista de Mantenimientos y el panel de control no cambian (CA-2)
+    √ cambiar los márgenes no modifica GET /api/maintenances ni GET /api/dashboard (351 ms)
+  límites de los ajustes (CA-2)
+    √ PUT {"margenProximoDias":0} se rechaza con 400 y no cambia el centro (329 ms)
+    √ PUT {"margenProximoDias":366} se rechaza con 400 y no cambia el centro (347 ms)
+    √ PUT {"margenProximoKm":99} se rechaza con 400 y no cambia el centro (329 ms)
+    √ PUT {"margenProximoKm":50001} se rechaza con 400 y no cambia el centro (342 ms)
+    √ PUT {"diasOrdenDetenida":0} se rechaza con 400 y no cambia el centro (349 ms)
+    √ PUT {"diasOrdenDetenida":91} se rechaza con 400 y no cambia el centro (335 ms)
+
+PASS tests/integration/session-renewal.test.js (5.133 s)
+  vigencia del token en el inicio de sesión
+    √ sin ajuste guardado el token dura 30 minutos y el login informa inactividadMinutos: 30 (175 ms)
+    √ con el ajuste en 10 minutos el token dura 10 minutos (164 ms)
+    √ un valor guardado inválido en la base cae al respaldo de 30 minutos (el login no falla) (156 ms)
+    √ el payload del token conserva solo sub, username y role (163 ms)
+  el administrador cambia la inactividad (grupo seguridad de /api/settings)
+    √ GET /api/settings ya expone el grupo seguridad y su límite (167 ms)
+    √ PUT guarda el valor y los inicios de sesión posteriores usan esa vigencia (241 ms)
+    √ los tokens ya emitidos conservan su vencimiento original (180 ms)
+    √ un valor fuera de límites o inválido (4) responde 400 y no se guarda (154 ms)
+    √ un valor fuera de límites o inválido (121) responde 400 y no se guarda (168 ms)
+    √ un valor fuera de límites o inválido (0) responde 400 y no se guarda (170 ms)
+    √ un valor fuera de límites o inválido (-5) responde 400 y no se guarda (157 ms)
+    √ un valor fuera de límites o inválido (30.5) responde 400 y no se guarda (161 ms)
+    √ un valor fuera de límites o inválido ("30") responde 400 y no se guarda (155 ms)
+    √ los límites inclusivos (5) se aceptan (166 ms)
+    √ los límites inclusivos (120) se aceptan (164 ms)
+    √ un rol sin permiso no puede cambiar la inactividad (403) (159 ms)
+  POST /api/auth/renew
+    √ con un token vigente entrega un token nuevo del mismo usuario y la vigencia del ajuste (167 ms)
+    √ la vigencia del token renovado sigue el ajuste vigente, no el del token anterior (244 ms)
+    √ la renovación vale para los tres roles (338 ms)
+    √ sin token responde 401 NO_AUTENTICADO (7 ms)
+    √ un token vencido responde 401 SESION_EXPIRADA y no entrega token (80 ms)
+    √ un token firmado con otro secreto responde 401 (86 ms)
+    √ un usuario desactivado ya no puede renovar aunque su token no haya vencido (162 ms)
+    √ una renovación no cambia el rol del token: el rol sale de la base, no del token anterior (180 ms)
+  ninguna otra ruta renueva ni emite token (CA-23)
+    √ la consulta periódica de avisos y las demás rutas no devuelven token ni cabeceras de sesión (200 ms)
+    √ el backend sigue rechazando un token vencido en cualquier ruta (401 SESION_EXPIRADA) (89 ms)
+    √ un token recién emitido con vigencia mínima (5 minutos) sigue siendo válido (250 ms)
+
+PASS tests/integration/order-parts.test.js
+  √ agregar una refacción descuenta el stock y registra el OUT con la orden (RN-6) (457 ms)
+  √ stock insuficiente se rechaza con PART_SIN_STOCK sin modificar el stock (RN-7) (419 ms)
+  √ una orden ENTREGADO o CANCELADA rechaza refacciones con ORDER_CLOSED (416 ms)
+  √ una orden en pausa ESPERANDO_REFACCION sí permite agregar refacciones (420 ms)
+  √ un mecánico no puede usar refacciones en la orden de otro mecánico (FORBIDDEN_ORDER) (449 ms)
+  √ retirar una refacción genera la devolución IN y restaura el stock (RN-8) (439 ms)
+  √ retirar una refacción que no está en la orden responde ORDER_PART_NOT_FOUND (421 ms)
+  √ recepción no gestiona refacciones de órdenes (solo ADMIN y el mecánico dueño) (412 ms)
+  √ una refacción inactiva no puede agregarse a una orden (PART_INACTIVE) (426 ms)
+
+PASS tests/contract/terms-roles.test.js
+  sin token → 401
+    √ get /api/terms/current (25 ms)
+    √ post /api/terms/accept (8 ms)
+    √ post /api/terms (6 ms)
+    √ get /api/terms/acceptances (5 ms)
+  RECEPTIONIST y MECHANIC
+    √ recepcion no publica ni consulta aceptaciones (403 NO_AUTORIZADO) (315 ms)
+    √ mecanico no publica ni consulta aceptaciones (403 NO_AUTORIZADO) (334 ms)
+    √ recepcion sí consulta la vigente y la acepta (332 ms)
+    √ mecanico sí consulta la vigente y la acepta (345 ms)
+  ADMIN
+    √ consulta la vigente, la acepta, publica y consulta las aceptaciones (342 ms)
+  no hay rutas de edición ni borrado
+    √ put /api/terms no existe (404) (304 ms)
+    √ patch /api/terms/1 no existe (404) (311 ms)
+    √ delete /api/terms/1 no existe (404) (315 ms)
+    √ delete /api/terms/acceptances no existe (404) (312 ms)
+
+PASS tests/integration/settings.test.js
+  √ sin filas guardadas GET devuelve los valores de respaldo y los límites (CA-3) (194 ms)
+  √ desde P2 la respuesta incluye el grupo seguridad con su límite (30 por omisión) (159 ms)
+  √ PUT guarda un subconjunto, registra al autor y GET devuelve lo guardado (CA-1) (174 ms)
+  √ PUT guarda también los márgenes y los días de orden detenida (158 ms)
+  √ guardar dos veces actualiza la fila y no la duplica (176 ms)
+  √ un valor guardado inválido en la base se ignora y se usa el respaldo (el servidor no falla) (161 ms)
+  PUT rechaza todo el guardado con 400 DATOS_INVALIDOS y no guarda nada
+    √ nombre vacío (162 ms)
+    √ nombre de más de 100 caracteres (154 ms)
+    √ dirección de más de 150 caracteres (153 ms)
+    √ teléfono con letras (161 ms)
+    √ campo desconocido (159 ms)
+    √ grupo desconocido (160 ms)
+    √ margen de días en cero (157 ms)
+    √ margen de días mayor al límite (160 ms)
+    √ margen de km menor al límite (162 ms)
+    √ días de orden detenida mayores al límite (154 ms)
+    √ valor decimal (157 ms)
+    √ valor en texto (168 ms)
+    √ grupo seguridad con minutos fuera de límite (163 ms)
+    √ grupo seguridad con un ajuste desconocido (156 ms)
+    √ cuerpo vacío (155 ms)
+    √ un error en un grupo impide guardar los campos válidos de otro (165 ms)
+
+PASS tests/integration/startup-validation.test.js
+  validación de arranque
+    √ con JWT_SECRET ausente no arranca y no muestra el valor (592 ms)
+    √ con JWT_SECRET corto no arranca y no muestra el valor (567 ms)
+    √ con JWT_SECRET de ejemplo no arranca y no muestra el valor (581 ms)
+    √ con TRUST_PROXY inválido no arranca (570 ms)
+    √ con un entorno válido arranca e informa base, TLS y desfase horario (609 ms)
+
+PASS tests/integration/order-status-changed.test.js
+  cada transición de estado actualiza status_changed_at (FR-020)
+    √ avance: RECIBIDO → DIAGNOSTICO (363 ms)
+    √ pausa: pasar a ESPERANDO_REFACCION (334 ms)
+    √ reanudación: salir de ESPERANDO_REFACCION al estado de origen (341 ms)
+    √ cancelación (335 ms)
+    √ una transición rechazada no toca la fecha (330 ms)
+  el alta de una orden inicia la fecha en su creación
+    √ status_changed_at es la hora de creación (329 ms)
+  las demás ediciones NO modifican status_changed_at
+    √ editar motivo, notas y kilometraje (329 ms)
+    √ asignar y liberar mecánico (356 ms)
+  ninguna respuesta existente de órdenes expone la columna ni cambia de forma
+    √ detalle, listado, edición y cambio de estado no incluyen status_changed_at (355 ms)
+
+PASS tests/integration/audit-login-servidor-real.test.js
+  arranque del servidor real
+    √ informa la base de datos conectada y que la tabla de la bitácora está disponible (687 ms)
+    √ si falta la tabla de la bitácora (migración 022 sin aplicar) lo grita al arrancar (709 ms)
+  inicios de sesión fallidos contra el proceso real
+    √ una cuenta inexistente y una contraseña incorrecta quedan en audit_log y el servidor no registra errores (884 ms)
+    √ un inicio de sesión correcto no registra nada (864 ms)
+
+PASS tests/integration/maintenances.test.js
+  √ el mecánico registra un mantenimiento con ambos umbrales (355 ms)
+  √ el registro acepta un solo umbral (solo fecha o solo kilometraje) (339 ms)
+  √ el registro sin ningún umbral responde MAINTENANCE_INVALID_THRESHOLD (422) (316 ms)
+  √ un vehículo admite varios mantenimientos pendientes simultáneos (340 ms)
+  √ un mantenimiento se completa manualmente y deja de estar PENDING (333 ms)
+  √ entregar una orden del vehículo NO completa automáticamente los mantenimientos (Q1) (413 ms)
+  √ la cancelación es exclusiva de administración y exige motivo (335 ms)
+  √ un mantenimiento inexistente responde MAINTENANCE_NOT_FOUND (404) (319 ms)
+  √ el registro de mantenimientos restringe el rol en el servidor (RN-15) (316 ms)
+
+PASS tests/integration/backup-data.test.js
+  exportación
+    √ exporta, informa filas por tabla sin mostrar datos y se restaura con las mismas huellas (1227 ms)
+    √ rechaza una ruta dentro del repositorio y no crea el archivo (81 ms)
+    √ no sobrescribe un archivo existente (305 ms)
+  restauración
+    √ se rechaza sobre una base con filas (608 ms)
+    √ exige --confirmar con el nombre de la base (435 ms)
+    √ rechaza un archivo con sentencias ajenas sin ejecutar ninguna (369 ms)
+
+PASS tests/integration/orders-status.test.js
+  √ la secuencia completa RECIBIDO a ENTREGADO funciona (CA-5) (376 ms)
+  √ la pausa ESPERANDO_REFACCION regresa al estado de origen (395 ms)
+  √ los retrocesos permitidos funcionan para el mecánico dueño (364 ms)
+  √ los saltos de secuencia son solo del administrador (371 ms)
+  √ DIAGNOSTICO a RECIBIDO solo lo hace el administrador (335 ms)
+  √ la entrega es de recepción/administración, nunca del mecánico (347 ms)
+  √ la cancelación es de recepción/administración y bloquea en ENTREGADO (351 ms)
+  √ el mecánico no cambia estados de órdenes ajenas (RN-15) (327 ms)
+
+PASS tests/integration/seed-demo-repeat.test.js (5.037 s)
+  no escribe si algo no es correcto
+    √ sin --confirmar muestra el destino y se detiene, aun sin contraseñas (116 ms)
+    √ con otra base muestra el destino y se detiene, aun sin contraseñas (73 ms)
+    √ si falta una contraseña (506 ms)
+    √ si una contraseña es corta (704 ms)
+    √ con el argumento --fecha=30-11-2026 (70 ms)
+    √ con el argumento --fecha=2026-02-30 (70 ms)
+    √ con el argumento --fecha= (76 ms)
+    √ con el argumento --otra=1 (70 ms)
+    √ no carga server/.env por su cuenta (70 ms)
+    √ no fija identificadores al insertar (1 ms)
+  repetición
+    √ termina sin errores, informa lo existente y no muestra contraseñas (1 ms)
+    √ deja los mismos conteos (6 ms)
+    √ no deshace los cambios hechos desde el sistema ni reactiva cuentas (13 ms)
+    √ actualiza la contraseña de admin (141 ms)
+    √ actualiza la contraseña de recepcion (141 ms)
+    √ actualiza la contraseña de mecanico (141 ms)
+
+PASS tests/contract/audit-log-roles.test.js
+  √ sin token responde 401 (30 ms)
+  √ un token inválido responde 401 (11 ms)
+  √ ADMIN consulta la bitácora (200) con la forma del contrato (337 ms)
+  √ recepcion recibe 403 NO_AUTORIZADO, también con filtros (323 ms)
+  √ mecanico recibe 403 NO_AUTORIZADO, también con filtros (318 ms)
+  √ con un rol no autorizado el 403 se responde antes de validar los filtros (no se revela nada) (315 ms)
+  √ ADMIN con un filtro inválido recibe 400 (no 500) (319 ms)
+
+PASS tests/integration/seed-reports.test.js
+  contenido sembrado
+    √ siembra las siete órdenes 9101–9107 con sus estados y mecánicos (95 ms)
+    √ las fechas caen en el mes anterior (9101–9103) y en el actual (9104–9107), sin futuro (87 ms)
+    √ crea un segundo mecánico INACTIVO sin contraseña utilizable (106 ms)
+    √ conteos: 7 órdenes, 11 servicios, 6 manos de obra, 10 usos, 9 pagos y 20 movimientos (76 ms)
+    √ la existencia de las refacciones existentes no cambia y todas siguen cuadrando con sus movimientos (SC-004) (77 ms)
+    √ la refacción nueva no tiene precio de compra pero sí de venta (no crea pendientes de precio) (77 ms)
+  cifras de los cinco reportes (ADMIN, por la API)
+    √ ingresos del mes anterior: solo pagos COMPLETED, por método (167 ms)
+    √ ingresos del mes actual (167 ms)
+    √ servicios del mes anterior y del actual (con y sin tipo) (244 ms)
+    √ productividad: dos mecánicos y «Sin asignar», sin contar la orden cancelada (261 ms)
+    √ refacciones del mes anterior: una línea sin costo y una sin precio quedan fuera de los totales (157 ms)
+    √ refacciones del mes actual: todas las líneas completas y con inactiva incluida (172 ms)
+    √ rotación del mes anterior: la refacción nueva y la sin precio de venta salen primero (156 ms)
+    √ rotación del mes actual (166 ms)
+    √ la exportación CSV de cada reporte se genera con los datos sembrados (172 ms)
+  idempotencia y respeto a lo existente
+    √ aplicarlo dos veces no duplica nada (87 ms)
+    √ si la orden 9101 ya existe, se omite TODO lo suyo y se siembran las demás completas (125 ms)
+    √ si la orden 9102 ya existe, se omite TODO lo suyo y se siembran las demás completas (82 ms)
+    √ si la orden 9103 ya existe, se omite TODO lo suyo y se siembran las demás completas (82 ms)
+    √ si la orden 9104 ya existe, se omite TODO lo suyo y se siembran las demás completas (83 ms)
+    √ si la orden 9105 ya existe, se omite TODO lo suyo y se siembran las demás completas (86 ms)
+    √ si la orden 9106 ya existe, se omite TODO lo suyo y se siembran las demás completas (98 ms)
+    √ si la orden 9107 ya existe, se omite TODO lo suyo y se siembran las demás completas (96 ms)
+    √ lo que el usuario borró de una orden sembrada no regresa al volver a sembrar (80 ms)
+    √ conserva lo que el usuario cambió en una orden sembrada (77 ms)
+    √ no pisa un mecánico real llamado mecanico2 ni su estado (79 ms)
+    √ no se rompe si faltan refacciones de los seeds previos: se omiten solo esas líneas (78 ms)
+
+PASS tests/integration/tickets-proximo-servicio.test.js
+  √ una orden con «Cambio de aceite» (180 días y 5,000 km) muestra fecha y kilometraje del próximo servicio (316 ms)
+  √ un tipo solo con días muestra solo la fecha y uno solo con km muestra solo el kilometraje (300 ms)
+  √ con varios tipos muestra la fecha menor y el kilometraje menor (274 ms)
+  √ un tipo ya desactivado sigue contando (es el tipo de la línea) (266 ms)
+  √ sin líneas con tipo el campo proximoServicio NO aparece y el cuerpo conserva sus claves de siempre (269 ms)
+  √ un ticket anterior al sprint (sin instantánea) no muestra el próximo servicio aunque la orden tenga tipos (269 ms)
+  √ el resto del contenido del ticket (folio, importes y pagos) no cambia (262 ms)
+  √ la fecha base es la de emisión del ticket: no se mueve al volver a consultarlo (279 ms)
+  √ si se agrega una línea con tipo después de emitir, el ticket con instantánea la refleja al consultarlo (272 ms)
+
+PASS tests/integration/payments-stale.test.js
+  T032: un cobro digital se desfasa cuando cambia el saldo
+    √ cambio de total por agregar una refacción: el cobro se devuelve STALE al listar (239 ms)
+    √ un cobro desfasado no cuenta como cobrado ni descuenta del saldo (192 ms)
+    √ verificar un cobro cuyo importe ya no coincide lo deja STALE sin confirmarlo (188 ms)
+    √ verificar o confirmar un cobro que ya es STALE responde 409 PAYMENT_NOT_MODIFIABLE (199 ms)
+    √ con un cobro STALE se puede crear uno nuevo por el saldo (sin PAYMENT_DUPLICATE_PENDING) (218 ms)
+    √ con el total sin cambio el cobro permanece PENDING (198 ms)
+    √ los pagos manuales y COMPLETED nunca pasan a STALE (221 ms)
+    √ si el total vuelve a coincidir, un cobro ya STALE sigue STALE (terminal) (215 ms)
+    √ un cobro digital parcial creado por la API queda STALE en la siguiente consulta (D6) y crear no lo marca (189 ms)
+    √ el marcado ocurre una sola vez: listar varias veces no cambia nada (199 ms)
+  T033 (E6b): el desfase se compara contra el saldo pendiente, no contra el total
+    √ pago parcial previo con cobro por el saldo: NO se marca STALE y se confirma (212 ms)
+    √ caso contrario: otro pago manual de $100 desfasa el cobro de $1,200 (205 ms)
+
+PASS tests/integration/reports-export.test.js
+  cabeceras y formato
+    √ income: 200 con text/csv UTF-8, BOM, CRLF y el nombre de archivo del contrato (113 ms)
+    √ services: 200 con text/csv UTF-8, BOM, CRLF y el nombre de archivo del contrato (72 ms)
+    √ productivity: 200 con text/csv UTF-8, BOM, CRLF y el nombre de archivo del contrato (67 ms)
+    √ parts: 200 con text/csv UTF-8, BOM, CRLF y el nombre de archivo del contrato (67 ms)
+    √ rotation: 200 con text/csv UTF-8, BOM, CRLF y el nombre de archivo del contrato (80 ms)
+    √ el nombre de archivo usa el rango resuelto cuando se pide un periodo (39 ms)
+    √ conserva acentos y eñes (UTF-8) (71 ms)
+  coincide con la consulta JSON del mismo rango
+    √ income: total, periodos y métodos (72 ms)
+    √ services: una fila por tipo y la fila «Total» de la pantalla (68 ms)
+    √ productivity: una fila por mecánico («Sin asignar») y «Total» (76 ms)
+    √ parts: una fila por uso con el precio de compra, la observación y los totales (69 ms)
+    √ parts incluye el precio de compra de la refacción (solo ADMIN llega aquí) (62 ms)
+    √ rotation: una fila por refacción activa con «sin existencia» (88 ms)
+  inyección de fórmulas
+    √ las celdas de texto peligrosas salen con una comilla simple delante (95 ms)
+    √ los importes negativos (margen) NO se neutralizan: siguen siendo números (67 ms)
+    √ comas, comillas y saltos de línea dentro de una celda se escapan (78 ms)
+  rango, paginación y errores
+    √ ignora pagina y limite (incluso inválidos) y exporta todo el rango (94 ms)
+    √ «users» no es un reporte → 404 REPORT_NOT_FOUND (35 ms)
+    √ «INCOME» no es un reporte → 404 REPORT_NOT_FOUND (37 ms)
+    √ «ingresos» no es un reporte → 404 REPORT_NOT_FOUND (37 ms)
+    √ «constructor» no es un reporte → 404 REPORT_NOT_FOUND (38 ms)
+    √ «__proto__» no es un reporte → 404 REPORT_NOT_FOUND (37 ms)
+    √ «toString» no es un reporte → 404 REPORT_NOT_FOUND (36 ms)
+    √ «income;» no es un reporte → 404 REPORT_NOT_FOUND (33 ms)
+    √ income: sin rango o con rango inválido → 400 RANGO_INVALIDO (44 ms)
+    √ services: sin rango o con rango inválido → 400 RANGO_INVALIDO (46 ms)
+    √ productivity: sin rango o con rango inválido → 400 RANGO_INVALIDO (37 ms)
+    √ parts: sin rango o con rango inválido → 400 RANGO_INVALIDO (36 ms)
+    √ rotation: sin rango o con rango inválido → 400 RANGO_INVALIDO (39 ms)
+    √ un rango sin datos exporta solo los encabezados (sin fila de totales) (55 ms)
+    √ con 10,000 filas exporta; con 10,001 responde 400 RANGO_INVALIDO (701 ms)
+  seguridad
+    √ exportar no escribe en la bitácora (93 ms)
+    √ con una versión de términos sin aceptar responde 403 TERMS_NOT_ACCEPTED (35 ms)
+
+PASS tests/contract/service-types-roles.test.js
+  √ sin token todas las rutas responden 401 (35 ms)
+  √ recepcion consulta los tipos activos (200) (322 ms)
+  √ mecanico consulta los tipos activos (200) (313 ms)
+  √ recepcion recibe 403 NO_AUTORIZADO al administrar el catálogo y no cambia nada (333 ms)
+  √ mecanico recibe 403 NO_AUTORIZADO al administrar el catálogo y no cambia nada (316 ms)
+  √ recepcion recibe 403 con ?incluirInactivos=true (312 ms)
+  √ mecanico recibe 403 con ?incluirInactivos=true (309 ms)
+  √ ADMIN administra y consulta con inactivos (200 y 201) (322 ms)
+
+PASS tests/integration/seed-demo.test.js
+  ejecución
+    √ termina sin errores, informa el destino y no muestra contraseñas (3 ms)
+  cantidades y variedad
+    √ tres cuentas activas con sus roles y su alta en la bitácora (13 ms)
+    √ crea las filas previstas en settings (1 ms)
+    √ crea las filas previstas en service_types
+    √ crea las filas previstas en clients (2 ms)
+    √ crea las filas previstas en vehicles (1 ms)
+    √ crea las filas previstas en parts
+    √ crea las filas previstas en service_orders (1 ms)
+    √ crea las filas previstas en tickets (1 ms)
+    √ crea las filas previstas en appointments
+    √ crea las filas previstas en maintenance_plans (1 ms)
+    √ los clientes usan correos @example.com y hay quien tiene varios vehículos (1 ms)
+    √ en el inventario hay 2 bajo mínimo (1 ms)
+    √ en el inventario hay 1 agotada
+    √ en el inventario hay 1 sin precio de venta (1 ms)
+    √ en el inventario hay 1 sin precio de compra
+    √ en el inventario hay 1 inactiva
+    √ las órdenes cubren los 7 estados y son del mecánico de demostración (1 ms)
+    √ hay cierres del mes anterior y del actual (1 ms)
+    √ hay 12 cobros o más con los cuatro métodos (1 ms)
+    √ los tickets guardan la instantánea del taller y un folio correlativo del año (1 ms)
+  coherencia
+    √ la existencia es la suma de los movimientos y nunca es negativa (1 ms)
+    √ cada uso de refacción tiene su salida y solo uno queda sin precio
+    √ los cobros completados no exceden el total de su orden y las entregadas están liquidadas (1 ms)
+    √ service_orders.created_at nunca está en el futuro
+    √ service_orders.status_changed_at nunca está en el futuro (1 ms)
+    √ order_entries.created_at nunca está en el futuro
+    √ order_parts.created_at nunca está en el futuro (1 ms)
+    √ inventory_movements.created_at nunca está en el futuro
+    √ payments.created_at nunca está en el futuro
+    √ tickets.issued_at nunca está en el futuro
+    √ maintenance_plans.completed_at nunca está en el futuro
+    √ nada ocurre antes de crearse su orden (1 ms)
+    √ las citas se fechan respecto de la referencia (1 ms)
+    √ publica la versión 2 de los términos sin aceptaciones (1 ms)
+  lo que se ve en el sistema
+    √ la cuenta recepcion entra con su contraseña (75 ms)
+    √ la cuenta mecanico entra con su contraseña (74 ms)
+    √ aparecen los cinco avisos y solo una orden detenida (15 ms)
+    √ hay hechos pendientes de avisar de los tres tipos (6 ms)
+    √ los cinco reportes tienen datos (MES_ACTUAL) (25 ms)
+    √ los cinco reportes tienen datos (MES_ANTERIOR) (20 ms)
+    √ los tickets muestran el próximo servicio (20 ms)
+  con una fecha de referencia futura
+    √ termina sin errores
+    √ service_orders.created_at sigue sin estar en el futuro (1 ms)
+    √ service_orders.status_changed_at sigue sin estar en el futuro (1 ms)
+    √ order_entries.created_at sigue sin estar en el futuro (1 ms)
+    √ order_parts.created_at sigue sin estar en el futuro
+    √ inventory_movements.created_at sigue sin estar en el futuro (1 ms)
+    √ payments.created_at sigue sin estar en el futuro
+    √ tickets.issued_at sigue sin estar en el futuro (1 ms)
+    √ maintenance_plans.completed_at sigue sin estar en el futuro
+    √ las citas se mueven con la referencia (1 ms)
+
+PASS tests/integration/maintenances-list.test.js
+  √ los vencidos aparecen primero y los pendientes por proximidad del umbral (Q5) (385 ms)
+  √ los vencidos por fecha también encabezan la lista (341 ms)
+  √ los cancelados no aparecen por defecto y el filtro status los consulta (356 ms)
+  √ el filtro vehicleId limita la lista a un vehículo (382 ms)
+  √ el listado incluye los datos de cliente y vehículo para el aviso (FR-007) (339 ms)
+  √ el listado es solo de recepción y administración (RN-15) (336 ms)
+
+PASS tests/integration/seed-terms.test.js
+  contenido de la versión 1
+    √ es la versión 1 con id 1 y sus textos tienen una longitud válida (19 ms)
+    √ los términos nombran el uso permitido, la confidencialidad y las cuentas personales (27 ms)
+    √ el aviso de privacidad existe y ambos textos advierten que es una plantilla a revisar (13 ms)
+    √ NO siembra ninguna aceptación (13 ms)
+  bitácora de ejemplo
+    √ siembra cuatro entradas de ejemplo con fechas relativas y sin datos sensibles (14 ms)
+    √ el administrador (tras aceptar) ve las cuatro entradas por la API (134 ms)
+  idempotencia
+    √ aplicarlo dos veces no duplica versiones ni entradas de bitácora (15 ms)
+    √ si el usuario ya publicó su propia versión, no se siembra otra ni se modifica la suya (13 ms)
+    √ si ya hay versiones publicadas con otros números, la vigente sigue siendo la del usuario (97 ms)
+    √ conserva las aceptaciones ya hechas (102 ms)
+    √ no se mezcla con la bitácora real: las entradas reales con los ids 1 a 4 no impiden las de ejemplo (17 ms)
+  compuerta con las cuentas de demostración
+    √ admin ve la pantalla de aceptación en su primer inicio de sesión y no se repite tras aceptar (189 ms)
+    √ recepcion ve la pantalla de aceptación en su primer inicio de sesión y no se repite tras aceptar (188 ms)
+    √ mecanico ve la pantalla de aceptación en su primer inicio de sesión y no se repite tras aceptar (188 ms)
+
+PASS tests/integration/appointments.test.js
+  √ la recepción crea una cita PROGRAMADA (FR-001, CA-1) (275 ms)
+  √ rechaza una cita con fecha anterior a hoy (FR-002) (245 ms)
+  √ rechaza una cita duplicada del vehículo en la misma fecha y hora (CA-1) (261 ms)
+  √ el mecánico no tiene acceso a las citas (RN-15) (245 ms)
+  √ editar funciona solo con citas PROGRAMADA (FR-002) (264 ms)
+  √ completar y cancelar con motivo; cancelar sin motivo se rechaza (FR-003) (274 ms)
+  √ no se agenda una cita para un vehículo que no pertenezca al cliente (RN-2) (261 ms)
+  √ el listado acepta los filtros de fecha y texto (259 ms)
+
+PASS tests/contract/health.contract.test.js
+  GET /api/health
+    √ responde 200 cuando la base contesta (17 ms)
+    √ responde 503 cuando la base falla, sin detalles internos (20 ms)
+    √ responde 503 si la base tarda más de 3 segundos (3007 ms)
+    √ con LOG_CLIENT_IP=true registra la IP y cuántas direcciones llegaron, sin cambiar la respuesta (7 ms)
+    √ sin LOG_CLIENT_IP no registra direcciones (4 ms)
+
+PASS tests/integration/orders.test.js
+  √ la recepción crea una orden en RECIBIDO con el cliente derivado (RN-2, CA-2) (278 ms)
+  √ el mecánico no puede crear órdenes (RN-15) (253 ms)
+  √ rechaza un vehículo inexistente con VEHICULO_NO_DISPONIBLE (RN-2) (245 ms)
+  √ rechaza el kilometraje menor al previo sin corrección (RN-4) (249 ms)
+  √ acepta el kilometraje menor con corrección explícita y la constancia (RN-4) (257 ms)
+  √ el mecánico solo ve en el listado las órdenes que le pertenecen (CA-3) (255 ms)
+  √ el listado acepta filtro de estado y texto (271 ms)
+
+PASS tests/integration/orders-work.test.js
+  √ el mecánico dueño agrega diagnósticos y partidas con sus totales (FR-011, CA-4) (309 ms)
+  √ no se agregan partidas antes de avanzar a diagnóstico (FR-011) (251 ms)
+  √ las órdenes cerradas no admiten partidas ni entradas (RN-9) (247 ms)
+  √ el mecánico no trabaja órdenes ajenas (RN-15) (253 ms)
+  √ una partida se puede borrar antes de entregar y ya no después (FR-011) (282 ms)
+  √ las entradas rechazan tipo o contenido inválidos (FR-011) (259 ms)
+  √ la recepción edita motivo, notas y kilometraje en estados de trabajo (PUT del contrato) (283 ms)
+
+PASS tests/integration/orders-entries.test.js
+  √ el dueño registra observaciones y recomendaciones con autor y fecha (FR-014) (360 ms)
+  √ las entradas del dueño son visibles para recepción y administración en el detalle (354 ms)
+  √ se rechazan entradas sin contenido o con tipo inválido (FR-014) (325 ms)
+  √ no existe endpoint para borrar entradas: el historial es inmutable (FR-014) (350 ms)
+  √ las órdenes ENTREGADO no admiten nuevas entradas (RN-9) (336 ms)
+
+PASS tests/integration/payments-validation.test.js
+  √ un monto en cero o negativo se rechaza con DATOS_INVALIDOS (400, caso límite) (366 ms)
+  √ un monto mayor al saldo pendiente se rechaza con el saldo en details (409) (344 ms)
+  √ una orden cancelada rechaza pagos con ORDER_CANCELLED (409, FR-020) (333 ms)
+  √ el rol mecánico no puede registrar ni consultar pagos (403, RN-15) (337 ms)
+  √ administración y recepción pueden registrar pagos (FR-005) (359 ms)
+
+PASS tests/integration/tickets.test.js
+  √ el primer acceso emite el ticket con folio, datos y estado de cobro (escenario 1) (376 ms)
+  √ el ticket reutiliza su folio y refleja el cobro más reciente (escenarios 2 y 3) (352 ms)
+  √ una orden cancelada no admite ticket y la inexistente responde 404 (334 ms)
+  √ el rol mecánico no puede emitir tickets (403, RN-15) y sin token 401 (337 ms)
+
+PASS tests/integration/tickets-taller-snapshot.test.js
+  √ el ticket nuevo guarda y muestra los datos vigentes del taller (CA-1) (307 ms)
+  √ cambiar la configuración después NO cambia un ticket ya emitido con instantánea (CA-1) (284 ms)
+  √ un ticket emitido después del cambio usa los datos nuevos mientras el anterior conserva los suyos (299 ms)
+  √ un ticket anterior al sprint (sin instantánea) muestra los datos vigentes (267 ms)
+  √ sin configuración guardada el ticket usa los valores de respaldo de antes (CA-3) (251 ms)
+  √ el resto del contenido del ticket no cambia (folio, importes y pagos) (261 ms)
+
+PASS tests/integration/orders-assignment.test.js
+  √ la recepción asigna, reasigna y libera mecánicos (FR-009) (365 ms)
+  √ rechaza mecánicos inexistentes, inactivos o de otro rol (FR-008) (336 ms)
+  √ el mecánico no puede asignar ni liberar (RN-15) (333 ms)
+  √ la reasignación está prohibida en órdenes ENTREGADO (RN-9) (321 ms)
+  √ el mecánico solo ve y accede a sus propias órdenes (CA-3, RN-15) (352 ms)
+
+PASS tests/integration/parts-search.test.js
+  √ la búsqueda q filtra por nombre y por código (422 ms)
+  √ las refacciones inactivas solo las ve el administrador (FR-010) (343 ms)
+  √ el historial de movimientos es solo de administración con autor, fecha y motivo (355 ms)
+  √ una búsqueda sin resultados devuelve lista vacía sin error (333 ms)
+
+PASS tests/integration/users.test.js
+  √ el administrador crea, consulta y edita usuarios (277 ms)
+  √ crear un usuario con username o email duplicado responde 409 (390 ms)
+  √ la gestión de usuarios responde 403 para roles no autorizados (159 ms)
+  √ no se puede desactivar al único administrador activo (ULTIMO_ADMIN) (468 ms)
+  √ un usuario desactivado pierde el acceso y lo recupera al reactivarse (FR-015) (403 ms)
+
+T133/T134 - Rendimiento de los reportes del Sprint 7 (bloque P3) en motorix_test
+Volumen: 1500 órdenes cerradas (1000 en el rango y 500 fuera), 3000 usos de refacciones, 500 refacciones, 5000 movimientos, 2000 pagos, 2000 líneas de servicio y 1500 de mano de obra.
+Método: 1 llamada de calentamiento descartada y 5 medidas por reporte con performance.now() (petición HTTP completa con autenticación). Límites: máximo < 2000 ms y <= 6 consultas SQL por petición.
+
+rango	reporte	máximo (ms)	promedio (ms)	consultas SQL
+mes (30 días)	income	10.1	6.8	3
+mes (30 días)	services	15.8	12.5	2
+mes (30 días)	productivity	13.5	12.6	2
+mes (30 días)	parts	46.3	28.2	3
+mes (30 días)	rotation	28.9	19.7	3
+año (366 días)	income	6.9	6.6	3
+año (366 días)	services	25.2	17.3	2
+año (366 días)	productivity	15.2	14.8	2
+año (366 días)	parts	56.8	35.8	3
+año (366 días)	rotation	17.5	16.6	3
+
+Peor tiempo: 56.8 ms (límite 2000 ms). Máximo de consultas: 3 (límite 6).
+PASS tests/integration/reports-performance.test.js
+  √ cada reporte responde en menos de 2 s y con 6 consultas SQL o menos (volumen ampliado) (1894 ms)
+
+PASS tests/contract/maintenances.contract.test.js
+  √ el listado de mantenimientos sigue la forma del contrato sin datos sensibles (361 ms)
+  √ el alta responde la forma del contrato y el detalle coincide (319 ms)
+  √ el cumplimiento y la cancelación devuelven la forma del contrato (345 ms)
+  √ los errores del catálogo siguen el formato centralizado (327 ms)
+  √ el filtro status=CANCELLED consulta cancelados y por defecto se excluyen (334 ms)
+
+PASS tests/integration/history.test.js
+  √ el historial lista solo terminadas y entregadas en orden cronológico (299 ms)
+  √ el parámetro orden=asc invierte el orden del historial (262 ms)
+  √ un vehículo sin órdenes terminadas devuelve historial vacío sin error (256 ms)
+  √ un vehículo inexistente responde VEHICULO_NO_DISPONIBLE (404) (254 ms)
+  √ el historial está disponible para los tres roles del taller (262 ms)
+  √ sin token el historial responde NO_AUTENTICADO (260 ms)
+
+PASS tests/integration/order-totals-parts.test.js
+  √ agregar una refacción con precio refleja unitPrice, amount y el total (CA-3, CA-6) (315 ms)
+  √ cambiar el precio no altera el total ya registrado (CA-4) (282 ms)
+  √ el mismo cambio de precio sí eleva el importe al agregar la refacción a una orden nueva (CA-5) (291 ms)
+  √ los totales no arrastran error de coma flotante: 0.10 + 0.20 es exactamente 0.30 (CA-5) (257 ms)
+  √ el importe de una refacción con decimales es exacto: 1.15 × 3 = 3.45 (CA-5) (269 ms)
+
+PASS tests/integration/parts.test.js
+  √ el alta con stock inicial crea la refacción y registra el movimiento IN (262 ms)
+  √ un código duplicado se rechaza con PART_DUPLICATE (409) (250 ms)
+  √ la edición cambia nombre, mínimo y estado pero nunca el stock directamente (244 ms)
+  √ la inactivación es baja lógica: la refacción sigue consultable y conserva su stock (246 ms)
+  √ una refacción inexistente responde PART_NOT_FOUND (404) (240 ms)
+  √ los endpoints de refacciones son solo de administración (RN-15) (233 ms)
+
+PASS tests/contract/reports-roles.test.js
+  GET /api/reports/income
+    √ sin token responde 401 (22 ms)
+    √ un token inválido responde 401 (11 ms)
+    √ ADMIN responde 200 con la forma del contrato (82 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO (28 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO (27 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (26 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (25 ms)
+  GET /api/reports/services (servicios más frecuentes)
+    √ sin token responde 401 (6 ms)
+    √ un token inválido responde 401 (6 ms)
+    √ ADMIN responde 200 con rango y lista de datos (25 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO (26 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO (24 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (25 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (26 ms)
+    √ no existen rutas de escritura (35 ms)
+  GET /api/reports/productivity (productividad por mecánico)
+    √ sin token responde 401 (6 ms)
+    √ un token inválido responde 401 (7 ms)
+    √ ADMIN responde 200 con rango y lista de datos (27 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO (26 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO (26 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (25 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (26 ms)
+    √ no existen rutas de escritura (33 ms)
+  GET /api/reports/parts (refacciones (costo y margen))
+    √ sin token responde 401 (5 ms)
+    √ un token inválido responde 401 (8 ms)
+    √ ADMIN responde 200 con rango, paginación y datos (25 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO (26 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO (25 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango o la paginación sean inválidos (25 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango o la paginación sean inválidos (26 ms)
+    √ recepcion no recibe precios de compra ni importes de compra (aun con datos reservados) (38 ms)
+    √ mecanico no recibe precios de compra ni importes de compra (aun con datos reservados) (38 ms)
+    √ ADMIN sí ve los datos del reporte con los datos sembrados (35 ms)
+    √ no existen rutas de escritura (41 ms)
+  GET /api/reports/rotation (rotación de inventario)
+    √ sin token responde 401 (5 ms)
+    √ un token inválido responde 401 (6 ms)
+    √ ADMIN responde 200 con rango, paginación y datos (26 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO (24 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO (23 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango o la paginación sean inválidos (24 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango o la paginación sean inválidos (26 ms)
+    √ recepcion no recibe precios de compra ni importes de compra (aun con datos reservados) (36 ms)
+    √ mecanico no recibe precios de compra ni importes de compra (aun con datos reservados) (43 ms)
+    √ ADMIN sí ve los datos del reporte con los datos sembrados (37 ms)
+    √ no existen rutas de escritura (35 ms)
+  GET /api/reports/income/export
+    √ sin token responde 401 (6 ms)
+    √ un token inválido responde 401 (6 ms)
+    √ ADMIN responde 200 con un CSV y su cabecera de descarga (26 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO y ningún archivo (26 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO y ningún archivo (24 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (28 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (25 ms)
+    √ no existen rutas de escritura de la exportación (38 ms)
+  GET /api/reports/services/export
+    √ sin token responde 401 (6 ms)
+    √ un token inválido responde 401 (5 ms)
+    √ ADMIN responde 200 con un CSV y su cabecera de descarga (27 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO y ningún archivo (27 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO y ningún archivo (27 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (32 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (30 ms)
+    √ no existen rutas de escritura de la exportación (42 ms)
+  GET /api/reports/productivity/export
+    √ sin token responde 401 (6 ms)
+    √ un token inválido responde 401 (6 ms)
+    √ ADMIN responde 200 con un CSV y su cabecera de descarga (27 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO y ningún archivo (32 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO y ningún archivo (28 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (26 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (28 ms)
+    √ no existen rutas de escritura de la exportación (37 ms)
+  GET /api/reports/parts/export
+    √ sin token responde 401 (5 ms)
+    √ un token inválido responde 401 (6 ms)
+    √ ADMIN responde 200 con un CSV y su cabecera de descarga (27 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO y ningún archivo (27 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO y ningún archivo (25 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (25 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (29 ms)
+    √ no existen rutas de escritura de la exportación (35 ms)
+  GET /api/reports/rotation/export
+    √ sin token responde 401 (6 ms)
+    √ un token inválido responde 401 (5 ms)
+    √ ADMIN responde 200 con un CSV y su cabecera de descarga (25 ms)
+    √ recepcion recibe 403 NO_AUTORIZADO y ningún archivo (27 ms)
+    √ mecanico recibe 403 NO_AUTORIZADO y ningún archivo (32 ms)
+    √ recepcion recibe 403 (no 400) aunque el rango sea inválido (26 ms)
+    √ mecanico recibe 403 (no 400) aunque el rango sea inválido (26 ms)
+    √ no existen rutas de escritura de la exportación (35 ms)
+  exportación de un reporte inexistente
+    √ ADMIN recibe 404 REPORT_NOT_FOUND (26 ms)
+    √ recepcion recibe 403 (el rol se valida antes que el nombre) (25 ms)
+    √ mecanico recibe 403 (el rol se valida antes que el nombre) (25 ms)
+  no hay rutas de escritura de reportes
+    √ post /api/reports/income no existe (404) (25 ms)
+    √ put /api/reports/income no existe (404) (24 ms)
+    √ patch /api/reports/income no existe (404) (25 ms)
+    √ delete /api/reports/income no existe (404) (27 ms)
+
+PASS tests/integration/digital-payments.test.js
+  √ el cobro digital ofrece un enlace y la verificación lo confirma (escenarios 1 y 2) (226 ms)
+  √ solo hay un cobro digital vigente por orden (PAYMENT_DUPLICATE_PENDING) (190 ms)
+  √ la doble confirmación no duplica el importe cobrado (FR-010) (195 ms)
+  √ un cobro digital antiguo pasa a EXPIRED y no cuenta como cobro (FR-009, SC-007) (196 ms)
+  √ un fallo del proveedor responde MP_PROVIDER_ERROR sin registrar pagos (escenario 5) (182 ms)
+
+PASS tests/contract/parts.contract.test.js
+  √ POST /api/parts sigue la forma del contrato (190 ms)
+  √ PUT /api/parts/:id sigue la forma del contrato (185 ms)
+  √ POST /api/parts/:id/movements devuelve stockResult y el error usa el formato centralizado (185 ms)
+  √ el stock insuficiente responde PART_SIN_STOCK con details.stockDisponible (176 ms)
+  √ la refacción incluye salePrice en alta, consulta y edición (FR-001) (198 ms)
+  √ el alta y la edición de precios son solo de administración (FR-002, CA-16) (413 ms)
+
+PASS tests/integration/orders-detail.test.js
+  √ el detalle muestra cliente, vehículo, kilometraje y estado (FR-015) (251 ms)
+  √ las partidas y entradas del detalle cuadran con los totales (203 ms)
+  √ una orden inexistente responde 404 ORDEN_NO_ENCONTRADA (166 ms)
+  √ no se pueden crear órdenes para vehículos de clientes desactivados (RN-2) (170 ms)
+  √ el mecánico no puede ver el detalle de una orden ajena (RN-15) (263 ms)
+
+PASS tests/integration/auth.test.js
+  √ el login funciona con el nombre de usuario (211 ms)
+  √ el login funciona con el correo electrónico en el mismo campo (RN-16) (155 ms)
+  √ una contraseña incorrecta responde 401 con mensaje genérico (167 ms)
+  √ un usuario inexistente responde igual que una contraseña incorrecta (12 ms)
+  √ un usuario desactivado no puede iniciar sesión (91 ms)
+  √ el cambio de contraseña exige sesión, contraseña actual y política (FR-011) (481 ms)
+  √ un token expirado o inválido responde 401 SESION_EXPIRADA (9 ms)
+
+PASS tests/integration/inventory.test.js
+  √ una entrada IN suma al stock de la refacción (204 ms)
+  √ un AJUSTE con signo suma o resta según corresponda (179 ms)
+  √ un AJUSTE que dejaría stock negativo se rechaza sin modificar el stock (Q3, RN-8) (189 ms)
+  √ un movimiento con cantidad 0 se rechaza con MOVEMENT_INVALID (422) (173 ms)
+  √ el movimiento sin motivo se rechaza con DATOS_INVALIDOS (400) (175 ms)
+  √ un tipo de movimiento no admitido públicamente (OUT) se rechaza (172 ms)
+  √ el stock resultante siempre coincide con el acumulado de movimientos (SC-004) (174 ms)
+
+PASS tests/integration/payments.test.js
+  √ un pago total en efectivo liquida la orden y queda asociado (escenarios 1 y 6) (237 ms)
+  √ los pagos parciales muestran saldo y la orden se liquida al completarse (escenario 2) (224 ms)
+  √ una orden sin importes no admite pagos absurdos pero se muestra sin saldo (caso límite) (189 ms)
+  √ la orden inexistente responde 404 y sin token 401 (199 ms)
+  √ varios pagos con decimales liquidan la orden con saldo exactamente $0 (CA-5) (218 ms)
+  √ un saldo con decimales se calcula en centavos: 1000.10 − 333.33 = 666.77 (CA-5) (205 ms)
+
+PASS tests/integration/notifications-performance.test.js
+  rendimiento de GET /api/notifications con volumen ampliado (CA-13)
+    √ el volumen sembrado coincide con el definido en el plan (5 ms)
+    √ el máximo de 5 mediciones de admin es menor de 1,000 ms y usa 10 consultas o menos (240 ms)
+    √ el máximo de 5 mediciones de recepcion es menor de 1,000 ms y usa 10 consultas o menos (190 ms)
+    √ el máximo de 5 mediciones de mecanico es menor de 1,000 ms y usa 10 consultas o menos (107 ms)
+
+PASS tests/contract/settings-roles.test.js
+  √ sin token GET y PUT responden 401 (39 ms)
+  √ ADMIN consulta y edita (200) (327 ms)
+  √ recepcion recibe 403 NO_AUTORIZADO en GET y PUT (310 ms)
+  √ mecanico recibe 403 NO_AUTORIZADO en GET y PUT (312 ms)
+
+PASS tests/integration/reports-parts-rotation.test.js
+  refacciones: costo, venta y margen por uso
+    √ ventas = precio congelado × cantidad, costo = compra vigente × cantidad, margen en centavos (77 ms)
+    √ el costo es el precio de compra VIGENTE: si cambió después del uso, se usa el actual (51 ms)
+    √ un uso sin precio de compra es «sin costo»: costo y margen null y fuera de los totales (nunca costo 0) (46 ms)
+    √ un uso sin precio de venta es «sin precio»: ventas y margen null y fuera de los totales (42 ms)
+    √ un uso sin precio de compra y sin precio de venta cuenta en los dos contadores (39 ms)
+    √ precio de venta 0 (obsequio) es un precio válido: ventas 0 y margen negativo (38 ms)
+    √ precio de compra 0 es un costo válido (no «sin costo») (42 ms)
+    √ los totales son enteros exactos (3 × 33.33 = 99.99; 0.1 + 0.2 = 30 centavos) (45 ms)
+    √ las refacciones inactivas siguen apareciendo en sus usos históricos (35 ms)
+  refacciones: población
+    √ solo órdenes TERMINADO y ENTREGADO dentro del rango inclusivo (64 ms)
+    √ rango sin usos: totales en 0, lista vacía y una sola página (38 ms)
+    √ ordena por la orden cerrada más reciente primero (51 ms)
+  refacciones: paginación y totales
+    √ 50 por página por omisión; los totales cubren TODAS las líneas, no solo la página (53 ms)
+    √ limite de 1 a 100; la página 2 trae filas distintas a la 1 (52 ms)
+    √ una página más allá de la última devuelve datos vacíos con los totales (37 ms)
+    √ limite=0 → 400 DATOS_INVALIDOS (32 ms)
+    √ limite=101 → 400 DATOS_INVALIDOS (32 ms)
+    √ limite=-1 → 400 DATOS_INVALIDOS (29 ms)
+    √ limite=abc → 400 DATOS_INVALIDOS (37 ms)
+    √ limite vacío → 400 DATOS_INVALIDOS (29 ms)
+    √ pagina=0 → 400 DATOS_INVALIDOS (32 ms)
+    √ pagina=-2 → 400 DATOS_INVALIDOS (34 ms)
+    √ pagina=1.5 → 400 DATOS_INVALIDOS (35 ms)
+    √ el rango se valida antes que la paginación (RANGO_INVALIDO) (29 ms)
+  rotación de inventario
+    √ unidades OUT del rango entre la existencia actual (39 ms)
+    √ IN y ADJUSTMENT no cuentan; las salidas fuera del rango tampoco (43 ms)
+    √ existencia 0 → «sin existencia» (rotación null), al final de la lista (40 ms)
+    √ las refacciones inactivas se excluyen; las activas sin salidas aparecen con rotación 0 (40 ms)
+    √ ordena por rotación descendente y, a igualdad, por nombre; «sin existencia» al final (47 ms)
+    √ una salida guardada con signo negativo cuenta como unidades positivas (35 ms)
+    √ la rotación se redondea a dos decimales (34 ms)
+    √ pagina de 50 en 50 por omisión y respeta limite (53 ms)
+    √ sin refacciones activas → lista vacía y una sola página (36 ms)
+    √ no expone precios ni datos de compra (46 ms)
+  rango inválido y compuerta (ambos reportes)
+    √ parts: sin rango → 400 RANGO_INVALIDO (36 ms)
+    √ rotation: sin rango → 400 RANGO_INVALIDO (37 ms)
+    √ parts: más de 366 días → 400 RANGO_INVALIDO (36 ms)
+    √ rotation: más de 366 días → 400 RANGO_INVALIDO (36 ms)
+    √ parts: una carga de inyección se rechaza y las tablas quedan intactas (37 ms)
+    √ rotation: una carga de inyección se rechaza y las tablas quedan intactas (38 ms)
+    √ parts: con una versión de términos sin aceptar responde 403 TERMS_NOT_ACCEPTED (39 ms)
+    √ rotation: con una versión de términos sin aceptar responde 403 TERMS_NOT_ACCEPTED (39 ms)
+
+PASS tests/integration/reports-services-productivity.test.js
+  servicios más frecuentes: población
+    √ cuentan las órdenes TERMINADO y ENTREGADO; ningún otro estado (86 ms)
+    √ el rango es inclusivo en hora local y solo cuenta el último cambio de estado (51 ms)
+  servicios más frecuentes: agrupación
+    √ agrupa por tipo y «Sin tipo», con cantidad e importe, por frecuencia descendente (47 ms)
+    √ con la misma cantidad, ordena por nombre; «Sin tipo» no se oculta ni va siempre al final (41 ms)
+    √ un tipo desactivado sigue apareciendo con su nombre (41 ms)
+    √ los importes se suman en centavos exactos (0.10 + 0.20 = 30 centavos) (42 ms)
+    √ las líneas de otras órdenes (fuera de población) no se mezclan (46 ms)
+    √ rango sin órdenes cerradas → lista vacía (no es un error) (37 ms)
+  productividad por mecánico
+    √ número de órdenes e importe de mano de obra por mecánico, con id y nombre (46 ms)
+    √ una orden con varias líneas de servicio y de mano de obra cuenta UNA vez y no multiplica la mano de obra (48 ms)
+    √ las órdenes sin mano de obra cuentan con 0 (40 ms)
+    √ «Sin asignar» (mecánico nulo) sale con mecanico null y siempre al final (42 ms)
+    √ ordena por número de órdenes descendente y, a igualdad, por nombre (47 ms)
+    √ no cuentan las canceladas, las que siguen en trabajo ni las de fuera del rango (58 ms)
+    √ un mecánico desactivado conserva su nombre en el reporte (51 ms)
+    √ del mecánico solo se expone id y nombre (nunca correo, usuario ni hash) (43 ms)
+    √ rango sin órdenes cerradas → lista vacía (33 ms)
+  rango inválido y compuerta (ambos reportes)
+    √ services: sin rango → 400 RANGO_INVALIDO (35 ms)
+    √ productivity: sin rango → 400 RANGO_INVALIDO (44 ms)
+    √ services: más de 366 días → 400 RANGO_INVALIDO (37 ms)
+    √ productivity: más de 366 días → 400 RANGO_INVALIDO (41 ms)
+    √ services: acepta el atajo de mes (37 ms)
+    √ productivity: acepta el atajo de mes (37 ms)
+    √ services: una carga de inyección se rechaza y las tablas quedan intactas (38 ms)
+    √ productivity: una carga de inyección se rechaza y las tablas quedan intactas (38 ms)
+    √ services: con una versión de términos sin aceptar responde 403 TERMS_NOT_ACCEPTED (39 ms)
+    √ productivity: con una versión de términos sin aceptar responde 403 TERMS_NOT_ACCEPTED (36 ms)
+
+PASS tests/integration/parts-pending-price.test.js
+  √ el filtro pending-price lista solo las refacciones activas sin precio (CA-17) (284 ms)
+  √ el filtro devuelve lista vacía cuando todas las activas tienen precio (262 ms)
+  √ recepción también consulta el filtro de pendientes de precio (237 ms)
+
+PASS tests/integration/vehicles.test.js
+  √ registrar un vehículo con propietario funciona de extremo a extremo (CA-3) (193 ms)
+  √ los datos obligatorios son placas, marca, modelo y año (clarificación 2) (163 ms)
+  √ no se permite guardar un vehículo sin propietario (RN-1) (177 ms)
+  √ dos vehículos no pueden compartir placas (VEHICULO_DUPLICADO) (168 ms)
+  √ el rol mecánico no puede gestionar vehículos (403) (152 ms)
+
+PASS tests/integration/reports-income.test.js
+  solo pagos COMPLETED
+    √ PENDING, EXPIRED y STALE no cuentan (80 ms)
+  rango inclusivo en hora local
+    √ incluye el primer instante del primer día y el último del último; excluye lo de fuera (54 ms)
+    √ un solo día (desde = hasta) incluye todo ese día (47 ms)
+  atajos de mes
+    √ MES_ACTUAL y MES_ANTERIOR devuelven el mes completo con su rango (55 ms)
+  agrupación
+    √ hasta 62 días agrupa por día (AAAA-MM-DD, ascendente, solo días con pagos) (46 ms)
+    √ 62 días agrupa por día y 63 por mes (AAAA-MM) (56 ms)
+  desglose por método
+    √ suma por método, del mayor al menor, y la suma de métodos es el total (47 ms)
+  centavos enteros
+    √ 0.10 + 0.20 son exactamente 30 centavos y los totales coinciden con la suma de los pagos (42 ms)
+    √ coincide con la suma de los pagos COMPLETED de la base (60 ms)
+  criterio del panel de control
+    √ el total y el de hoy coinciden con los cobros del panel (solo COMPLETED) (53 ms)
+  rango sin pagos
+    √ totales en 0 y listas vacías (no es un error) (35 ms)
+    √ un rango futuro tampoco es un error (35 ms)
+  rango inválido
+    √ sin rango → 400 RANGO_INVALIDO (39 ms)
+    √ solo desde → 400 RANGO_INVALIDO (32 ms)
+    √ solo hasta → 400 RANGO_INVALIDO (33 ms)
+    √ formato de fecha → 400 RANGO_INVALIDO (33 ms)
+    √ fecha inexistente → 400 RANGO_INVALIDO (32 ms)
+    √ hasta anterior a desde → 400 RANGO_INVALIDO (33 ms)
+    √ más de 366 días → 400 RANGO_INVALIDO (37 ms)
+    √ periodo inexistente → 400 RANGO_INVALIDO (32 ms)
+    √ periodo junto con fechas → 400 RANGO_INVALIDO (33 ms)
+    √ parámetro vacío → 400 RANGO_INVALIDO (33 ms)
+    √ una carga de inyección en el rango se rechaza y la tabla queda intacta (38 ms)
+    √ un parámetro repetido (arreglo) se rechaza sin error interno (35 ms)
+  forma de la respuesta y no exposición
+    √ solo trae rango, agrupación, totales y desgloses (sin ids, usuarios ni órdenes) (39 ms)
+  compuerta de términos
+    √ con una versión vigente sin aceptar responde 403 TERMS_NOT_ACCEPTED y, tras aceptar, 200 (45 ms)
+
+PASS tests/integration/order-parts-rejection.test.js
+  √ agregar una refacción sin precio se rechaza con PART_SIN_PRECIO sin tocar nada (CA-8) (298 ms)
+  √ un uso heredado sin precio deja el total incompleto sumando solo las líneas con precio (FR-008) (288 ms)
+  √ retirar una refacción baja el total por su importe (CA-15) (284 ms)
+
+PASS tests/integration/timezone.test.js
+  conexiones
+    √ el pool de pruebas fija en cada conexión nueva el desfase del proceso (8 ms)
+    √ el pool del servidor fija la zona y descarta las conexiones inactivas (257 ms)
+    √ las conexiones de los scripts usan la misma zona (250 ms)
+    √ NOW() coincide con la fecha local del proceso (1 ms)
+  un hecho de las 19:00 en Ciudad de México
+    √ conserva su día en la base y al leerlo (259 ms)
+
+PASS tests/integration/part-price-adoption.test.js
+  √ una orden abierta parcialmente pagada adopta el precio y ajusta el saldo (CA-11) (247 ms)
+  √ una orden ya pagada por completo no adopta el precio (total previo, AMB-01) (206 ms)
+  √ una orden abierta con total previo cero y cobrado cero sí adopta el precio (T035) (185 ms)
+  √ una orden entregada o cancelada no adopta el precio (200 ms)
+
+PASS tests/integration/dashboard.test.js
+  √ el panel de administración resume órdenes, citas, mantenimientos, stock y cobros (468 ms)
+  √ el panel rechaza a recepción, al mecánico y a las sesiones sin token (RN-15) (329 ms)
+
+PASS tests/contract/auth.contract.test.js
+  √ POST /api/auth/login devuelve token y usuario sin passwordHash (contrato) (177 ms)
+  √ los errores siguen el formato centralizado { error: { codigo, mensaje } } (contrato) (10 ms)
+  √ POST /api/auth/change-password responde 204 sin cuerpo (contrato) (300 ms)
+
+PASS tests/integration/terms-gate-queries.test.js
+  una sola consulta para autenticar y evaluar los términos
+    √ GET /api/me con la compuerta activa y aceptada emite una consulta (189 ms)
+    √ con la compuerta activa y sin aceptar también es una sola consulta (403) (162 ms)
+    √ una ruta exenta (authBase) no consulta los términos al autenticar (158 ms)
+  presupuesto de consultas de los avisos
+    √ GET /api/notifications de ADMIN con compuerta activa usa 8 consultas o menos (170 ms)
+
+PASS tests/integration/parts-purchase-price.test.js
+  √ el alta guarda categoría, marca y precio de compra y se vuelven a consultar (CA-1) (193 ms)
+  √ la edición modifica y limpia categoría, marca y precio de compra (CA-1) (189 ms)
+  √ una categoría fuera del catálogo se rechaza y no cambia los datos (CA-1) (168 ms)
+  √ la marca de 50 caracteres se acepta y la de 51 se rechaza (CA-1) (165 ms)
+  √ una refacción sin categoría ni marca se acepta y se consulta con nulos (CA-1) (163 ms)
+  √ un precio de compra negativo o con más de 2 decimales se rechaza (CA-1) (167 ms)
+  √ un precio de venta menor al de compra se guarda con advertencia (FR-004) (183 ms)
+  √ un precio de venta igual o mayor al de compra no genera advertencia (FR-004) (165 ms)
+
+PASS tests/integration/parts-sale-price.test.js
+  √ el alta con salePrice guarda el precio y lo devuelve en la consulta (CA-1) (186 ms)
+  √ el alta sin salePrice deja la refacción pendiente de precio (salePrice null) (161 ms)
+  √ la edición asigna, cambia y limpia el precio de venta (188 ms)
+  √ un salePrice negativo se rechaza con DATOS_INVALIDOS sin crear la refacción (CA-2) (158 ms)
+
+PASS tests/integration/payments-parts-total.test.js
+  √ el resumen de pagos suma las refacciones y el saldo parte del total completo (CA-12) (252 ms)
+  √ un pago en orden con total incompleto se rechaza con TOTAL_INCOMPLETO antes que PAYMENT_EXCEEDS_BALANCE (CA-10) (208 ms)
+  √ el cobro digital también se bloquea con TOTAL_INCOMPLETO sin crear el cobro (CA-10) (179 ms)
+  √ una orden liquidada con usos sin precio conserva su total histórico y deja ver el resumen (FR-016) (193 ms)
+
+PASS tests/integration/parts-low-stock.test.js
+  √ stock por encima del mínimo no genera la alerta (184 ms)
+  √ llevar el stock hasta el mínimo activa la alerta en la siguiente consulta (168 ms)
+  √ una salida que cruza el mínimo refleja la alerta en la siguiente consulta (180 ms)
+  √ refacciones sin stock mínimo configurado nunca alertan con stock positivo (161 ms)
+
+PASS tests/integration/clients.test.js
+  √ el recepcionista registra y consulta clientes (nombre y teléfono obligatorios) (188 ms)
+  √ sin nombre o sin teléfono el registro se rechaza con DATOS_INVALIDOS (157 ms)
+  √ un correo con formato inválido se rechaza; un correo correcto es válido (159 ms)
+  √ el rol mecánico no puede gestionar clientes (403) (158 ms)
+
+PASS tests/integration/parts-price-limits.test.js
+  √ el precio de venta y el de compra rechazan negativos, no numéricos y 3 decimales (CA-2) (233 ms)
+  √ un precio de 999,999.99 se acepta y de 1,000,000.00 se rechaza en venta y compra (CA-2) (194 ms)
+  √ el importe de una partida rechaza inválidos y más de 999,999.99 (CA-2) (224 ms)
+  √ un total de 99,999,999.99 se acepta y uno mayor responde 422 sin cambiar la orden (CA-2) (325 ms)
+  √ agregar una refacción que rebasa el total responde 422 sin tocar stock ni orden (CA-2) (313 ms)
+  √ dos líneas idénticas de servicio o mano de obra pueden coexistir, sin 409 (decisión H-14) (232 ms)
+
+PASS tests/contract/payments.contract.test.js
+  √ GET /api/orders/:id/payments sigue la forma del contrato (236 ms)
+  √ POST /api/orders/:id/payments devuelve el pago creado en 201 (payload directo) (180 ms)
+  √ los errores siguen el envoltorio { error: { codigo, mensaje } } (174 ms)
+
+PASS tests/integration/vehicle-owner.test.js
+  √ la ficha del cliente muestra sus vehículos (FR-007) (214 ms)
+  √ el vehículo muestra a su propietario y la reasociación actualiza ambos lados (194 ms)
+  √ la reasociación rechaza un propietario inexistente o inactivo (169 ms)
+  √ un cliente desactivado no aparece en la consulta de clientes activos (FR-015) (176 ms)
+
+PASS tests/contract/order-parts.contract.test.js
+  √ POST /api/orders/:id/parts y DELETE siguen la forma del contrato (335 ms)
+  √ los errores de refacciones en orden usan el formato centralizado (267 ms)
+
+PASS tests/integration/payments-compat.test.js
+  √ los pagos previos se consultan igual y ninguno pasa a STALE (CA-7) (255 ms)
+  √ el ticket ya emitido conserva folio y contenido tras consultar los pagos (CA-7) (226 ms)
+  √ un pago individual conserva su presentación (GET /api/payments/:id) (201 ms)
+
+PASS tests/integration/history-mileage.test.js
+  √ cada servicio del historial muestra el kilometraje registrado en su momento (214 ms)
+  √ el historial conserva la constancia de la corrección explícita de kilometraje (182 ms)
+  √ dos servicios del mismo vehículo permiten comparar sus kilometrajes en orden (189 ms)
+
+PASS tests/integration/tickets-parts.test.js
+  √ el ticket desglosea las refacciones con precio e importe y su total es idéntico al de la orden (CA-13, CA-14) (229 ms)
+  √ una orden no liquidada con uso sin precio no emite ticket: TOTAL_INCOMPLETO con la lista de refacciones (CA-10) (186 ms)
+  √ una orden liquidada emite el ticket con total histórico y las líneas sin precio marcadas (FR-016, CA-21) (195 ms)
+
+PASS tests/contract/orders.contract.test.js
+  √ la creación de órdenes sigue la forma del contrato y no expone datos internos (209 ms)
+
+PASS tests/contract/vehicle-history.contract.test.js
+  √ el historial sigue la forma del contrato y nunca expone datos sensibles (305 ms)
+  √ el mecánico también puede consultar el historial de cualquier vehículo (257 ms)
+
+PASS tests/integration/clients-update.test.js
+  √ editar el teléfono del cliente conserva el dato nuevo y sus vehículos (FR-006) (206 ms)
+  √ una edición con datos inválidos se rechaza y conserva el registro original (170 ms)
+
+PASS tests/contract/appointments.contract.test.js
+  √ la creación, el listado y los errores de citas siguen el contrato (223 ms)
+
+PASS tests/contract/orders-work.contract.test.js
+  √ las respuestas de entradas y partidas siguen el contrato (315 ms)
+
+PASS tests/contract/orders-status.contract.test.js
+  √ las respuestas de estado siguen el contrato y el error sugiere opciones válidas (306 ms)
+
+PASS tests/contract/dashboard.contract.test.js
+  √ GET /api/dashboard sigue la forma del contrato (221 ms)
+
+PASS tests/contract/users.contract.test.js
+  √ las respuestas de usuarios siguen el contrato y nunca exponen passwordHash (265 ms)
+
+PASS tests/contract/orders-assignment.contract.test.js
+  √ la asignación y el listado siguen la forma del contrato (220 ms)
+
+PASS tests/contract/tickets.contract.test.js
+  √ GET /api/tickets/:orderId sigue la forma del contrato (224 ms)
+  √ los errores del ticket siguen el envoltorio centralizado (189 ms)
+
+PASS tests/unit/demo-passwords.test.js
+  cuentas de demostración
+    √ son admin, recepcion y mecanico, cada una con su variable (2 ms)
+    √ acepta tres contraseñas válidas y distintas y las entrega por usuario (2 ms)
+    √ acepta el mínimo exacto de 12 caracteres
+  rechazos
+    √ si falta DEMO_ADMIN_PASSWORD (2 ms)
+    √ si falta DEMO_RECEPCION_PASSWORD (1 ms)
+    √ si falta DEMO_MECANICO_PASSWORD (1 ms)
+    √ si una contraseña tiene menos de 12 caracteres (1 ms)
+    √ si una contraseña no tiene mayúscula (1 ms)
+    √ si una contraseña no tiene minúscula (1 ms)
+    √ si una contraseña no tiene número (1 ms)
+    √ si dos cuentas repiten la contraseña (variables 0 y 1)
+    √ si dos cuentas repiten la contraseña (variables 0 y 2) (1 ms)
+    √ si dos cuentas repiten la contraseña (variables 1 y 2)
+    √ si coincide con el hash de una cuenta de ejemplo (7 ms)
+    √ si aparece escrita en la documentación (1 ms)
+    √ informa todos los problemas a la vez
+    √ no escribe nada en la consola (1 ms)
+  fuentes publicadas del repositorio
+    √ toma los tres hashes de las cuentas iniciales y los tres documentos (3 ms)
+    √ sin fuentes explícitas usa las del repositorio y acepta contraseñas nuevas (631 ms)
+    √ sin fuentes explícitas reconoce una contraseña de ejemplo ya publicada (427 ms)
+
+PASS tests/contract/orders-detail.contract.test.js
+  √ el detalle de la orden cumple la forma del contrato (220 ms)
+
+PASS tests/contract/cors.contract.test.js
+  origen permitido
+    √ recibe el permiso, Vary y la exposición del nombre de archivo, también en errores (18 ms)
+    √ admite varios orígenes separados por coma, con espacios o barra final (4 ms)
+    √ el preflight responde 204 con métodos, cabeceras y vigencia (3 ms)
+  otro origen o sin configuración
+    √ un origen ajeno no recibe cabeceras CORS (8 ms)
+    √ sin CORS_ORIGIN no recibe cabeceras CORS (5 ms)
+    √ un comodín en la configuración no recibe cabeceras CORS (19 ms)
+    √ un origen que solo contiene al permitido no recibe cabeceras CORS (6 ms)
+    √ una petición sin Origin no cambia (3 ms)
+
+PASS tests/integration/migrations-022-023.test.js
+  migración 022: audit_log
+    √ columnas: usuario nulo, acción y entidad obligatorias, detalle de hasta 255 (16 ms)
+    √ índices por fecha, por usuario y fecha y por acción y fecha (6 ms)
+    √ llave foránea solo hacia users (5 ms)
+    √ una entrada sin usuario (inicio de sesión fallido de una cuenta inexistente) es válida (7 ms)
+    √ una entrada no puede apuntar a un usuario inexistente (10 ms)
+  migración 023: terms_versions
+    √ columnas: versión única, textos obligatorios y publicador opcional (9 ms)
+    √ el número de versión es único y published_by apunta a users (13 ms)
+    √ la versión sembrada puede no tener publicador (published_by nulo) (7 ms)
+  migración 023: terms_acceptances
+    √ columnas obligatorias y llaves foráneas hacia users y terms_versions (8 ms)
+    √ una sola aceptación por usuario y versión (UNIQUE) (15 ms)
+    √ no se puede aceptar una versión inexistente ni por un usuario inexistente (7 ms)
+  limpieza entre suites
+    √ limpiarTablas() vacía audit_log, terms_acceptances y terms_versions (16 ms)
+
+PASS tests/unit/legal-texts.test.js
+  √ ambos textos pasan la validación de publicación del sistema (1 ms)
+  términos y condiciones
+    √ cabe en el límite de 20 a 20000 caracteres (2 ms)
+    √ empieza con la nota de documento de ejemplo
+    √ indica la versión 2
+    √ identifica al responsable: «Raul Francisco»
+    √ identifica al responsable: «Calle Tulum, Col. Centro, Huauchinango, Puebla» (1 ms)
+    √ identifica al responsable: «0000962416»
+    √ identifica al responsable: «d2339@huauchinango.tecnm.mx»
+    √ no usa correos ni teléfonos de la plantilla anterior ni se llama plantilla (1 ms)
+  aviso de privacidad
+    √ cabe en el límite de 20 a 20000 caracteres
+    √ empieza con la nota de documento de ejemplo
+    √ indica la versión 2
+    √ identifica al responsable: «Raul Francisco» (1 ms)
+    √ identifica al responsable: «Calle Tulum, Col. Centro, Huauchinango, Puebla»
+    √ identifica al responsable: «0000962416»
+    √ identifica al responsable: «d2339@huauchinango.tecnm.mx»
+    √ no usa correos ni teléfonos de la plantilla anterior ni se llama plantilla
+  aviso integral: elementos del artículo 15
+    √ tiene el apartado I. identidad y domicilio (1 ms)
+    √ tiene el apartado II. datos tratados
+    √ tiene el apartado III. finalidades
+    √ tiene el apartado IV. opciones para limitar
+    √ tiene el apartado V. derechos ARCO
+    √ tiene el apartado VI. cambios al aviso
+    √ señala que no se solicitan datos sensibles ni de tarjeta (1 ms)
+    √ distingue las finalidades que requieren consentimiento
+    √ indica la autoridad
+    √ explica la revocación del consentimiento y las vulneraciones de seguridad (1 ms)
+  aviso simplificado (artículo 16, fracción II)
+    √ incluye la identidad y domicilio
+    √ incluye los datos y los sensibles
+    √ incluye las finalidades, distinguiendo el consentimiento
+    √ incluye cómo limitar el uso (1 ms)
+    √ incluye dónde consultar el integral
+  procedimiento ARCO
+    √ la solicitud pide nombre y domicilio o medio para notificaciones (artículo 28)
+    √ la solicitud pide documentos de identidad o representación (artículo 28)
+    √ la solicitud pide descripción de los datos, salvo en acceso (artículo 28)
+    √ la solicitud pide el derecho que se ejerce (artículo 28)
+    √ la solicitud pide elementos para localizar los datos (artículo 28)
+    √ designa a la persona que tramita las solicitudes (artículo 29) (1 ms)
+    √ indica respuesta en 20 días hábiles
+    √ indica efectividad en 15 días hábiles
+    √ indica una sola ampliación (1 ms)
+    √ indica gratuidad con las únicas excepciones de costo
+    √ indica solicitud ante la Secretaría
+    √ indica periodo de bloqueo en la cancelación
+    √ no promete borrados automáticos: la cancelación se atiende a mano
+  afirmaciones sobre el sistema (FR-026)
+    √ describe política de contraseñas
+    √ describe alojamiento fuera de México
+    √ describe HTTPS en tránsito
+    √ describe límite de intentos
+    √ declara que los pagos digitales son simulados y no registran dinero real
+    √ declara los recursos que el navegador puede pedir a Google
+    √ no promete que la administración pueda cambiar contraseñas (1 ms)
+    √ no afirma medidas que no existen
+
+PASS tests/integration/migration-018.test.js
+  migración 018: esquema
+    √ service_orders tiene status_changed_at NOT NULL con valor por defecto de la hora actual (9 ms)
+    √ existe el índice idx_orders_status_changed sobre (status, status_changed_at) (7 ms)
+    √ una orden nueva recibe status_changed_at con la hora de su creación (12 ms)
+    √ notification_reads: columnas, único (user_id, notification_key) y FK a users (9 ms)
+    √ client_notices: columnas, único (notice_type, fact_id), índice por cliente y FK a clients y users (10 ms)
+    √ un mismo hecho no puede avisarse dos veces (restricción única) (19 ms)
+  migración 018: relleno de las órdenes existentes
+    √ el relleno copia updated_at a status_changed_at y NO altera updated_at (14 ms)
+    √ el relleno asigna explícitamente updated_at = updated_at (evita ON UPDATE CURRENT_TIMESTAMP) (5 ms)
+
+PASS tests/unit/database-scripts.test.js
+  dependencias
+    √ ningún script de database/ importa mysql2, dotenv ni bcrypt por nombre (6 ms)
+  datos de las sondas
+    √ las sondas de restricciones usan el dominio reservado para ejemplos (RFC 2606)
+  argumentos
+    √ reconoce banderas y valores (1 ms)
+    √ rechaza el argumento «--sin-ent» (6 ms)
+    √ rechaza el argumento «--hasta» (1 ms)
+    √ rechaza el argumento «--sin-env=1»
+    √ rechaza el argumento «suelto»
+  destino
+    √ «localhost» se muestra como local (1 ms)
+    √ «127.0.0.1» se muestra como local
+    √ «::1» se muestra como local
+    √ un servidor remoto solo muestra su dominio
+    √ la línea de destino informa base, TLS y desfase sin el servidor completo (1 ms)
+  selección de seeds
+    √ sin límite los incluye todos
+    √ --hasta=011 incluye hasta el 011
+    √ rechaza el límite «11» (1 ms)
+    √ rechaza el límite «abc»
+    √ rechaza el límite «0011»
+    √ rechaza el límite «» (1 ms)
+  ejecución de los scripts
+    √ con --sin-env no se carga server/.env (68 ms)
+    √ un fallo de conexión no muestra servidor, usuario ni contraseña (247 ms)
+    √ apply-seeds se niega con DB_SSL=true sobre una base que no es de pruebas (60 ms)
+
+PASS tests/integration/migrations-019-021.test.js
+  migración 019: settings
+    √ tiene clave primaria setting_key, valor obligatorio y updated_by con FK a users (12 ms)
+    √ una clave no se puede repetir (8 ms)
+  migración 020: service_types y order_services.service_type_id
+    √ service_types: nombre único sin distinguir mayúsculas y activo por omisión (8 ms)
+    √ exige al menos un intervalo y valores positivos (CHECK) (13 ms)
+    √ order_services.service_type_id es opcional, tiene FK a service_types e índice (7 ms)
+    √ una línea de servicio existente (sin tipo) queda con service_type_id en NULL (12 ms)
+    √ una línea no puede apuntar a un tipo inexistente (10 ms)
+  migración 021: instantánea del taller en tickets
+    √ tickets tiene shop_name, shop_address y shop_phone nulos (6 ms)
+    √ un ticket creado sin instantánea (como los existentes) queda con las tres columnas en NULL, sin relleno (13 ms)
+
+PASS tests/unit/part-model-purchase-price.test.js
+  √ aObjeto sin opción omite purchasePrice: la clave ni siquiera existe (2 ms)
+  √ aObjeto con incluirPrecioCompra: false también lo omite (1 ms)
+  √ aObjeto solo incluye purchasePrice cuando se pide de forma explícita
+  √ un índice de Array.map no se interpreta como la opción (regresión de findAll)
+
+PASS tests/unit/privacy-page.test.js
+  contenido
+    √ el texto de la página coincide con el aviso de la versión 2 (3 ms)
+    √ la página está generada a partir de la fuente actual (1 ms)
+    √ indica «Versión 2» y muestra la nota de ejemplo antes que el resto (1 ms)
+    √ escapa el texto para que no pueda insertar código
+    √ no ejecuta guiones ni carga recursos externos (1 ms)
+    √ declara idioma, codificación y ancho de pantalla
+  indexación
+    √ la página pide no ser indexada
+    √ robots.txt permite recorrer el aviso para que se pueda leer «noindex» (1 ms)
+  apariencia: valores del tema de la aplicación
+    √ declara los colores del tema como variables y no usa ningún otro (1 ms)
+    √ no usa la paleta del documento de diseño
+    √ los espaciados y el radio son los del tema (1 ms)
+    √ usa Roboto con respaldo del sistema y la escala de tamaños de la aplicación
+
+PASS tests/unit/db-test-guard.test.js
+  guardián de la base de pruebas
+    √ usa motorix_test por omisión (1 ms)
+    √ rechaza la base «motorix» (7 ms)
+    √ rechaza la base «motorix_test_copia» (1 ms)
+    √ rechaza la base «»
+    √ prepararBaseDePruebas se detiene antes de conectarse (1 ms)
+    √ limpiarTablas no borra nada si la conexión apunta a otra base (1 ms)
+
+PASS tests/unit/payment-digital.test.js
+  √ el estado de cobro se deriva del total y lo cobrado (FR-004) (2 ms)
+  √ un cobro digital caduca recién después de las 24 horas (FR-009) (1 ms)
+  √ el plazo de caducidad usado por el modelo es de 24 horas
+
+PASS tests/unit/db-options.test.js
+  opciones de conexión
+    √ con DB_SSL=true exige TLS 1.2 o superior y verifica el certificado (1 ms)
+    √ sin DB_SSL no agrega la clave ssl
+    √ con DB_SSL="" no agrega la clave ssl
+    √ con DB_SSL="1" no agrega la clave ssl
+    √ con DB_SSL="TRUE" no agrega la clave ssl
+    √ con DB_SSL="false" no agrega la clave ssl
+    √ con DB_SSL="si" no agrega la clave ssl
+    √ usa localhost y el puerto 3306 por omisión (1 ms)
+    √ toma servidor, puerto, usuario, contraseña y base del entorno
+    √ un puerto inválido ("abc") da un error que no incluye la contraseña (1 ms)
+    √ un puerto inválido ("0") da un error que no incluye la contraseña
+    √ un puerto inválido ("70000") da un error que no incluye la contraseña
+    √ un puerto inválido ("3306.5") da un error que no incluye la contraseña
+  zona horaria
+    √ un desfase de 360 minutos se escribe «-06:00»
+    √ un desfase de 0 minutos se escribe «+00:00»
+    √ un desfase de -330 minutos se escribe «+05:30»
+    √ un desfase de 210 minutos se escribe «-03:30»
+    √ con TZ=America/Mexico_City el desfase es -06:00 en invierno y en verano (55 ms)
+    √ cada conexión nueva del pool fija su zona horaria con el desfase del proceso
+    √ si no se puede fijar la zona, la conexión se descarta (1 ms)
+  pool
+    √ descarta las conexiones inactivas antes de que el proveedor las cierre
+
+PASS tests/unit/order-totals-parts.test.js
+  √ una orden sin refacciones suma solo servicios y mano de obra (CA-7) (2 ms)
+  √ una orden sin nada registrado tiene total $0 y completo
+  √ las refacciones suman unit_price × cantidad al total (CA-6) (1 ms)
+  √ un uso sin precio marca el total como incompleto (FR-008) (1 ms)
+
+PASS tests/unit/validators/order-validator.test.js
+  √ una orden válida no produce errores (2 ms)
+  √ rechaza un payload vacío con mensajes claros (1 ms)
+  √ el kilometraje debe ser un entero mayor o igual a cero (RN-3)
+  √ el motivo es obligatorio y no puede exceder 255 caracteres (1 ms)
+  √ las notas son opcionales pero limitadas a 255 caracteres
+  √ la corrección de kilometraje debe ser booleana si viene
+  √ el mecánico, si viene, debe ser un identificador numérico o null
+
+PASS tests/unit/schema-signature.test.js
+  normalización
+    √ MySQL y TiDB con las mismas definiciones no difieren (3 ms)
+    √ quita el ancho de presentación y unifica valores por omisión (1 ms)
+    √ conserva los valores de un ENUM tal cual (1 ms)
+  diferencias que fallan
+    √ una llave foránea ausente
+    √ una columna con otro tipo (1 ms)
+    √ una columna ausente
+    √ una collation distinta (1 ms)
+    √ una tabla ausente
+    √ un índice que no sostiene ninguna llave foránea
+    √ un índice con el mismo contenido y otro nombre no automático
+  diferencias aceptadas
+    √ un índice presente en un solo lado para sostener una llave foránea (1 ms)
+    √ un CHECK ausente en TiDB cuando no los hace cumplir
+    √ un CHECK ausente en TiDB que sí los hace cumplir falla
+    √ un CHECK ausente en MySQL falla aunque el otro lado no los haga cumplir
+
+PASS tests/unit/validators/auth-validator.test.js
+  √ la identificación y la contraseña son obligatorias en el login (2 ms)
+  √ un login con identificación y contraseña no vacíos es válido (1 ms)
+  √ el cambio de contraseña exige la contraseña actual
+  √ la contraseña nueva debe cumplir la política mínima (8+, mayúscula, minúscula, número) (1 ms)
+
+PASS tests/unit/validators/report-validator.test.js
+  errores del catálogo
+    √ RANGO_INVALIDO es 400 con el mensaje indicado (2 ms)
+    √ RANGO_INVALIDO tiene un mensaje por omisión en español (1 ms)
+    √ REPORT_NOT_FOUND es 404 en español (1 ms)
+  validarRangoDeReporte
+    √ acepta desde y hasta y devuelve el rango resuelto (1 ms)
+    √ acepta el periodo MES_ANTERIOR (1 ms)
+    √ un rango inválido devuelve los mensajes y ningún rango
+    √ los demás parámetros de la consulta (pagina, limite) no afectan al rango
+  validarPaginacion
+    √ sin parámetros usa página 1 y 50 por página (1 ms)
+    √ acepta página y límite válidos, incluidos los extremos 1 y 100
+    √ el límite «0» es inválido
+    √ el límite «101» es inválido
+    √ el límite «-5» es inválido
+    √ el límite «1.5» es inválido
+    √ el límite «abc» es inválido
+    √ el límite «» es inválido
+    √ el límite «1e2» es inválido (1 ms)
+    √ el límite « 10» es inválido
+    √ el límite «10 » es inválido
+    √ el límite «0x10» es inválido
+    √ la página «0» es inválida
+    √ la página «-1» es inválida
+    √ la página «1.5» es inválida (1 ms)
+    √ la página «abc» es inválida
+    √ la página «» es inválida
+    √ la página «99999999999» es inválida
+    √ valores que no son texto (arreglos o números) son inválidos
+    √ puede acumular los dos errores
+  esReporteValido
+    √ el catálogo tiene los cinco reportes (1 ms)
+    √ «income» es válido
+    √ «services» es válido
+    √ «productivity» es válido
+    √ «parts» es válido
+    √ «rotation» es válido
+    √ «» no es un reporte
+    √ «INCOME» no es un reporte
+    √ «ingresos» no es un reporte
+    √ «users» no es un reporte
+    √ «../etc/passwd» no es un reporte
+    √ «income;» no es un reporte
+    √ «constructor» no es un reporte
+    √ «__proto__» no es un reporte
+    √ «toString» no es un reporte
+    √ «undefined» no es un reporte
+    √ «null» no es un reporte
+    √ «5» no es un reporte
+
+PASS tests/unit/maintenance-state.test.js
+  √ diasRestantes devuelve días positivos para una fecha futura (1 ms)
+  √ diasRestantes devuelve 0 el día mismo del umbral (ya vencido)
+  √ diasRestantes devuelve negativo para una fecha pasada
+  √ diasRestantes devuelve null sin umbral de fecha (1 ms)
+  √ kmRestantes devuelve la diferencia hasta el kilometraje objetivo
+  √ kmRestantes devuelve 0 o negativo cuando el kilometraje ya alcanzó el objetivo
+  √ kmRestantes devuelve null sin umbral de kilometraje (1 ms)
+  √ esVencido con solo fecha: vencido cuando la fecha llegó
+  √ esVencido con solo kilometraje: vencido cuando el kilometraje alcanzó el objetivo
+  √ esVencido con ambos umbrales: rige el primero de los dos que se cumpla (1 ms)
+  √ esVencido es false para estados COMPLETED y CANCELLED aunque el umbral se cumpla
+  √ proximidad usa el umbral disponible (fecha o kilometraje)
+  √ proximidad con ambos umbrales devuelve la menor de las dos medidas
+  √ proximidad devuelve null sin umbrales (1 ms)
+
+PASS tests/unit/migration-files.test.js
+  detección del servidor
+    √ reconoce TiDB por la versión (1 ms)
+  lista de migraciones
+    √ en MySQL usa los originales, en orden numérico y sin archivos ajenos (1 ms)
+    √ en TiDB usa la variante solo donde existe y conserva el nombre original (1 ms)
+    √ la subcarpeta tidb y una variante sin original no cuentan como migración (1 ms)
+    √ por omisión lista las 23 migraciones del repositorio (1 ms)
+
+PASS tests/unit/migration-variants.test.js
+  variantes TiDB
+    √ existen solo las variantes 016, 017 y 020 (2 ms)
+    √ en la 020 el índice se crea antes que la llave foránea (1 ms)
+    016_add_part_prices.sql
+      √ cada ALTER TABLE hace una sola operación (1 ms)
+      √ conserva los mismos cambios, nombres y definiciones que el original (1 ms)
+    017_part_purchase_price_stale.sql
+      √ cada ALTER TABLE hace una sola operación (1 ms)
+      √ conserva los mismos cambios, nombres y definiciones que el original (1 ms)
+    020_create_service_types.sql
+      √ cada ALTER TABLE hace una sola operación
+      √ conserva los mismos cambios, nombres y definiciones que el original (1 ms)
+
+PASS tests/unit/report-range.test.js
+  desde y hasta (inclusivos)
+    √ devuelve el rango, los límites SQL (fin exclusivo) y el número de días (2 ms)
+    √ un solo día (desde = hasta) es válido y cuenta 1 día (1 ms)
+    √ el último día del mes y del año termina el día siguiente (sin desbordes)
+    √ las fechas futuras son válidas (un reporte vacío no es un error) (1 ms)
+  periodo
+    √ MES_ACTUAL es el mes completo de «hoy»
+    √ MES_ANTERIOR es el mes completo anterior (1 ms)
+    √ en enero, el mes anterior es diciembre del año previo
+    √ fin de mes: 31 de marzo de 2026 → febrero de 2026 (28 días)
+    √ fin de mes: 31 de marzo de 2024 → febrero bisiesto de 2024 (29 días)
+    √ fin de mes: 31 de enero → diciembre (1 ms)
+    √ fin de mes: 1 de mayo → abril (30 días)
+    √ fin de mes: 29 de febrero de 2024 → enero
+    √ MES_ACTUAL en febrero bisiesto y en diciembre
+    √ el periodo «SEMANA» es inválido
+    √ el periodo «mes_actual» es inválido
+    √ el periodo «MES_SIGUIENTE» es inválido
+    √ el periodo «» es inválido
+    √ el periodo «MES_ACTUAL,MES_ANTERIOR» es inválido (1 ms)
+    √ periodo junto con desde o hasta es ambiguo y se rechaza
+  rangos inválidos
+    √ sin ningún dato de rango se pide indicarlo
+    √ solo desde o solo hasta es incompleto (1 ms)
+    √ la fecha final anterior a la inicial se rechaza con un mensaje claro
+    √ el formato de fecha «2026-13-01» es inválido
+    √ el formato de fecha «2026-02-30» es inválido
+    √ el formato de fecha «2026-00-10» es inválido (1 ms)
+    √ el formato de fecha «2026-11-31» es inválido
+    √ el formato de fecha «2025-02-29» es inválido
+    √ el formato de fecha «26-11-01» es inválido
+    √ el formato de fecha «2026-1-1» es inválido
+    √ el formato de fecha «2026/11/01» es inválido
+    √ el formato de fecha «01-11-2026» es inválido (1 ms)
+    √ el formato de fecha «2026-11-01T00:00:00» es inválido
+    √ el formato de fecha «2026-11-01 » es inválido
+    √ el formato de fecha «ayer» es inválido
+    √ el formato de fecha «» es inválido
+    √ el formato de fecha «2026-11-01'; DROP TABLE payments; --» es inválido
+    √ la fecha final con formato inválido también se señala (1 ms)
+    √ un valor que no es texto (20261101) es inválido
+    √ un valor que no es texto (["2026-11-01"]) es inválido
+    √ un valor que no es texto ({"a": 1}) es inválido
+    √ un valor que no es texto (true) es inválido
+  máximo de 366 días
+    √ el límite es 366
+    √ exactamente 366 días (inclusivos) se acepta, también cruzando un año bisiesto (1 ms)
+    √ 367 días se rechazan
+    √ un año no bisiesto completo (365 días) se acepta y varios años se rechazan
+  agrupación del reporte de ingresos
+    √ hasta 62 días se agrupa por día y desde 63 por mes
+    √ coincide con la duración de dos meses completos y de un trimestre (1 ms)
+
+PASS tests/unit/notification-keys.test.js
+  construirClave
+    √ arma la clave de ["MANTENIMIENTO",12,"VENCIDO"] (2 ms)
+    √ arma la clave de ["MANTENIMIENTO",12,"PROXIMO"]
+    √ arma la clave de ["CITA",7,"HOY"]
+    √ arma la clave de ["STOCK",7,"BAJO"] (1 ms)
+    √ arma la clave de ["STOCK",7,"AGOTADO"]
+    √ arma la clave de ["ORDEN",5,"DETENIDA"]
+    √ acepta el identificador como texto numérico
+    √ un cambio de estado cambia la clave (el aviso que empeora vuelve como no leído) (1 ms)
+    √ rechaza tipo desconocido (7 ms)
+    √ rechaza estado que no corresponde al tipo (1 ms)
+    √ rechaza estado desconocido
+    √ rechaza identificador cero
+    √ rechaza identificador negativo (1 ms)
+    √ rechaza identificador decimal
+    √ rechaza identificador no numérico
+    √ rechaza identificador ausente
+  esClaveValida y descomponerClave
+    √ acepta la clave MANTENIMIENTO:12:VENCIDO y la descompone (1 ms)
+    √ acepta la clave MANTENIMIENTO:12:PROXIMO y la descompone
+    √ acepta la clave CITA:7:HOY y la descompone
+    √ acepta la clave STOCK:7:BAJO y la descompone
+    √ acepta la clave STOCK:7:AGOTADO y la descompone (1 ms)
+    √ acepta la clave ORDEN:5:DETENIDA y la descompone
+    √ descompone en tipo, identificador numérico y estado
+    √ rechaza una clave vacía
+    √ rechaza una clave sin formato
+    √ rechaza una clave faltan segmentos
+    √ rechaza una clave sobran segmentos
+    √ rechaza una clave identificador no numérico
+    √ rechaza una clave identificador con ceros a la izquierda
+    √ rechaza una clave identificador cero (1 ms)
+    √ rechaza una clave minúsculas
+    √ rechaza una clave estado que no corresponde al tipo
+    √ rechaza una clave tipo desconocido
+    √ rechaza una clave espacios
+    √ rechaza un valor que no es texto (undefined)
+    √ rechaza un valor que no es texto (null)
+    √ rechaza un valor que no es texto (12) (1 ms)
+    √ rechaza un valor que no es texto ({})
+    √ rechaza un valor que no es texto ([])
+    √ rechaza una clave de más de 80 caracteres
+    √ toda clave válida cabe en la columna notification_key (80 caracteres)
+
+PASS tests/unit/csv.test.js
+  BOM y separadores
+    √ el cuerpo empieza con el BOM de UTF-8 (1 ms)
+    √ encabezados y filas van separados por coma y terminan en CRLF
+    √ sin filas devuelve solo los encabezados
+    √ las celdas nulas o indefinidas salen vacías (1 ms)
+  comillas, comas y saltos de línea
+    √ una celda con coma va entre comillas
+    √ las comillas dobles internas se duplican y la celda va entre comillas
+    √ un salto de línea (LF, CR o CRLF) dentro de la celda se conserva entre comillas (1 ms)
+    √ una celda sin caracteres especiales no lleva comillas
+    √ una fila con celdas especiales se serializa completa
+  acentos y eñes
+    √ se conservan tal cual (el BOM y UTF-8 se encargan de Excel) (1 ms)
+  importes en centavos
+    √ 123450 centavos → 1234.50
+    √ 5 centavos → 0.05 (1 ms)
+    √ 0 centavos → 0.00
+    √ 100 centavos → 1.00
+    √ 99999999 centavos → 999999.99
+    √ 9999999999 centavos → 99999999.99
+    √ -1250 centavos → -12.50
+    √ -5 centavos → -0.05
+    √ un importe negativo NO se neutraliza (es un número, no una fórmula)
+    √ un importe nulo (por ejemplo «sin costo») sale vacío (1 ms)
+    √ los números simples (cantidades) salen sin formato especial y los negativos tampoco se neutralizan
+    √ un importe no entero o no numérico se rechaza (los reportes trabajan en centavos enteros) (6 ms)
+  neutralización de fórmulas
+    √ «=SUM(A1:A9)» se neutraliza anteponiendo una comilla simple (1 ms)
+    √ «+cmd|calc» se neutraliza anteponiendo una comilla simple
+    √ «-2+3» se neutraliza anteponiendo una comilla simple
+    √ «@SUM(1)» se neutraliza anteponiendo una comilla simple
+    √ «	=1+1» se neutraliza anteponiendo una comilla simple
+    √ «
+=1+1» se neutraliza anteponiendo una comilla simple
+    √ «=HYPERLINK("http://x","clic")» se neutraliza anteponiendo una comilla simple
+    √ «=1,2» se neutraliza anteponiendo una comilla simple
+    √ el carácter solo «=» también se neutraliza
+    √ el carácter solo «+» también se neutraliza
+    √ el carácter solo «-» también se neutraliza
+    √ el carácter solo «@» también se neutraliza
+    √ solo cuenta el PRIMER carácter: un signo en medio no se toca
+    √ la neutralización aplica también a los encabezados
+    √ una fila de reporte con una descripción maliciosa sale neutralizada y el resto intacto
+    √ no se neutraliza dos veces ni se altera un texto que ya empieza con una comilla simple (1 ms)
+
+PASS tests/unit/settings-rules.test.js
+  valores de respaldo
+    √ repiten exactamente los valores de las constantes anteriores (2 ms)
+    √ las claves tienen el nombre acordado
+    √ los límites son los de data-model.md (1 ms)
+  resolverValor (valor guardado o respaldo)
+    √ sin valor guardado devuelve el respaldo
+    √ un entero guardado válido se convierte a número (1 ms)
+    √ un valor guardado inválido o fuera de rango cae al respaldo
+    √ un nombre vacío guardado cae al respaldo; una dirección vacía es válida
+  validarAjustes: datos del taller
+    √ acepta un subconjunto válido y devuelve solo los cambios enviados (1 ms)
+    √ rechaza un nombre vacío o de más de 100 caracteres
+    √ rechaza una dirección de más de 150 caracteres y acepta una vacía (1 ms)
+    √ rechaza un teléfono con letras o de más de 30 caracteres
+    √ rechaza valores que no son texto
+  validarAjustes: operación
+    √ acepta los límites inclusivos (1 ms)
+    √ rechaza margenProximoDias = 0 (fuera de límites)
+    √ rechaza margenProximoDias = 366 (fuera de límites)
+    √ rechaza margenProximoKm = 99 (fuera de límites)
+    √ rechaza margenProximoKm = 50001 (fuera de límites)
+    √ rechaza diasOrdenDetenida = 0 (fuera de límites)
+    √ rechaza diasOrdenDetenida = 91 (fuera de límites)
+    √ rechaza un margen que no es un entero ("15")
+    √ rechaza un margen que no es un entero (2.5) (1 ms)
+    √ rechaza un margen que no es un entero (null)
+    √ rechaza un margen que no es un entero (NaN)
+    √ rechaza un margen que no es un entero (true)
+    √ rechaza un margen que no es un entero ("abc")
+  validarAjustes: forma del cuerpo
+    √ un cuerpo vacío o sin grupos se rechaza
+    √ un grupo o campo desconocido se rechaza
+    √ el grupo seguridad se rechaza mientras no esté habilitado (se entrega en P2)
+    √ con el grupo seguridad habilitado valida de 5 a 120 minutos
+    √ un solo error invalida todo el guardado (no hay cambios parciales)
+    √ los mensajes están en español
+
+PASS tests/unit/audit-detail.test.js
+  √ una acción desconocida no tiene detalle
+  catálogo de acciones
+    √ las acciones son las del contrato (2 ms)
+    √ cada acción tiene su tipo de entidad
+  textos del contrato
+    √ inicio de sesión fallido: solo el identificador tecleado
+    √ alta de usuario: el rol
+    √ baja y reactivación no llevan detalle (1 ms)
+    √ cambio de rol: anterior → nuevo
+    √ ajustes: la lista de claves modificadas
+    √ precio de venta: anterior → nuevo con dos decimales y «sin precio» cuando no hay (1 ms)
+    √ publicación de términos: el número de versión
+  lo que NUNCA entra en el detalle (CA-21)
+    √ el precio de compra solo registra que se modificó, sin importes
+    √ los campos secretos que lleguen por error se ignoran en cualquier acción (1 ms)
+    √ un identificador que parece un hash o un token se omite
+  longitudes
+    √ el identificador se trunca a 100 caracteres
+    √ un identificador vacío o ausente se registra como «(vacío)»
+    √ ningún detalle excede 255 caracteres (límite de la columna) (1 ms)
+
+PASS tests/unit/maintenance-proximo.test.js
+  √ los márgenes son 30 días y 1,000 km (1 ms)
+  esProximo por fecha
+    √ a 30 días del umbral es próximo (1 ms)
+    √ a 31 días del umbral todavía no es próximo
+    √ a 1 día del umbral es próximo
+  esProximo por kilometraje
+    √ a 1,000 km del umbral es próximo
+    √ a 1,001 km del umbral todavía no es próximo
+    √ a 1 km del umbral es próximo
+  esProximo con ambos umbrales
+    √ basta que se cumpla el margen de uno: fecha cercana y kilometraje lejano (1 ms)
+    √ basta que se cumpla el margen de uno: fecha lejana y kilometraje cercano
+    √ si ninguno entra en su margen no es próximo
+  esProximo con un solo umbral
+    √ solo fecha: se evalúa únicamente la fecha (el kilometraje actual no influye)
+    √ solo kilometraje: se evalúa únicamente el kilometraje (la fecha de hoy no influye) (1 ms)
+    √ sin ningún umbral no es próximo
+  esProximo no incluye lo vencido ni lo que no está pendiente
+    √ un mantenimiento vencido por fecha no es próximo
+    √ un mantenimiento vencido por kilometraje no es próximo
+    √ con un umbral vencido y el otro dentro del margen sigue siendo vencido, no próximo
+    √ un mantenimiento COMPLETED nunca es próximo
+    √ un mantenimiento CANCELLED nunca es próximo
+  esVencido conserva su comportamiento actual (sin cambios por esta feature)
+    √ vencido cuando la fecha llegó o el kilometraje se alcanzó
+    √ con ambos umbrales rige el primero que se cumpla
+    √ no está vencido si no está pendiente
+
+PASS tests/unit/next-service.test.js
+  √ un tipo con días y km: fecha base + días y kilometraje base + km (2 ms)
+  √ un tipo solo con días no calcula kilometraje
+  √ un tipo solo con km no calcula fecha
+  √ con varios tipos usa el menor intervalo de cada dimensión (1 ms)
+  √ sin tipos o sin ningún intervalo válido no hay próximo servicio (null)
+  √ ignora intervalos no positivos o no enteros
+  √ la fecha cruza fin de mes y de año con el formato AAAA-MM-DD
+  √ respeta el año bisiesto
+  √ sin kilometraje base no se calcula el kilometraje aunque haya intervalo
+
+PASS tests/unit/validators/part-validator-part-price.test.js
+  √ un salePrice decimal no negativo no produce errores (2 ms)
+  √ un salePrice igual a cero es válido (obsequio) (1 ms)
+  √ un salePrice nulo deja la refacción pendiente de precio sin errores
+  √ un salePrice ausente no produce errores
+  √ un salePrice negativo se rechaza con mensaje claro (1 ms)
+  √ un salePrice no numérico se rechaza con mensaje claro
+  √ un salePrice con más de dos decimales se rechaza (1 ms)
+
+PASS tests/unit/env-check.test.js
+  JWT_SECRET
+    √ acepta un secreto de 32 caracteres o más (2 ms)
+    √ rechaza un secreto ausente («undefined») (1 ms)
+    √ rechaza un secreto ausente («»)
+    √ rechaza un secreto ausente («   »)
+    √ rechaza un secreto de menos de 32 caracteres sin mostrarlo (1 ms)
+    √ rechaza el valor de ejemplo de .env.example sin mostrarlo
+  TRUST_PROXY
+    √ es 0 si no se define (1 ms)
+    √ acepta «0» saltos
+    √ acepta «1» saltos
+    √ acepta «3» saltos
+    √ acepta «5» saltos (1 ms)
+    √ rechaza «-1» (7 ms)
+    √ rechaza «6»
+    √ rechaza «1.5» (1 ms)
+    √ rechaza «true»
+    √ rechaza «loopback»
+    √ rechaza « 2x» (1 ms)
+
+PASS tests/unit/money-cents.test.js
+  √ aCentavos convierte importes con dos decimales a enteros exactos (1 ms)
+  √ aCentavos absorbe el error de coma flotante (0.1 + 0.2 = 30 centavos)
+  √ aCentavos siempre devuelve un entero (1 ms)
+  √ deCentavos devuelve el importe con dos decimales exactos
+  √ sumar en centavos no deja diferencias de redondeo (diferencia $0)
+  √ los límites en centavos son 999,999.99 por precio y 99,999,999.99 por total (1 ms)
+  √ esImporteValido acepta importes no negativos con hasta dos decimales
+  √ esImporteValido rechaza negativos, no numéricos y más de dos decimales
+
+PASS tests/unit/maintenance-proximo-margenes.test.js
+  √ las constantes del Sprint 6 siguen exportadas como valores de respaldo (1 ms)
+  márgenes explícitos por fecha
+    √ a 15 días del umbral es próximo
+    √ a 16 días del umbral ya no es próximo
+    √ un margen mayor al de respaldo amplía lo que es próximo (1 ms)
+  márgenes explícitos por kilometraje
+    √ a 500 km del umbral es próximo
+    √ a 501 km del umbral ya no es próximo
+  sin márgenes se usan los de respaldo
+    √ 30 días sí y 31 no
+    √ 1,000 km sí y 1,001 no
+    √ márgenes parciales usan el respaldo para lo que falte
+  lo vencido nunca es próximo, con cualquier margen
+    √ un mantenimiento vencido por fecha no es próximo aunque el margen sea enorme
+    √ uno cancelado o completado nunca es próximo (1 ms)
+
+PASS tests/unit/ticket-folio.test.js
+  √ el folio se genera con el formato TCK-AAAA-NNNN (FR-012) (2 ms)
+  √ el folio válido se reconoce y los formatos ajenos se rechazan (1 ms)
+  √ el año del folio se extrae para auditoría por periodo
+
+PASS tests/unit/services/order-state.test.js
+  √ el mecánico dueño avanza en la secuencia de trabajo (2 ms)
+  √ recepción y administración también pueden avanzar los estados de trabajo (1 ms)
+  √ el mecánico no puede operar una orden que no es suya
+  √ la pausa por refacción regresa al estado desde el que se pausó
+  √ los retrocesos permitidos funcionan para el mecánico dueño
+  √ DIAGNOSTICO a RECIBIDO solo lo hace el administrador (1 ms)
+  √ los saltos de secuencia solo los hace el administrador
+  √ la entrega es de recepción y administración, nunca del mecánico
+  √ ENTREGADO y CANCELADA son estados finales sin transiciones (1 ms)
+  √ la cancelación la hacen recepción o administración desde cualquier estado previo
+  √ permanecer en el mismo estado no es una transición válida
+  √ faltan datos obligatorios para validar (1 ms)
+
+PASS tests/unit/validators/appointment-validator.test.js
+  √ una cita válida no produce errores (2 ms)
+  √ los campos obligatorios son cliente, vehículo, fecha, hora y motivo (1 ms)
+  √ rechaza una fecha anterior a hoy
+  √ rechaza formatos de fecha u hora inválidos (1 ms)
+  √ la cancelación exige motivo y solo acepta estados válidos
+
+PASS tests/unit/demo-data.test.js
+  cantidades y claves naturales
+    √ hay las cuentas previstas y su clave no se repite (1 ms)
+    √ hay las ajustes previstas y su clave no se repite (1 ms)
+    √ hay las tipos de servicio previstas y su clave no se repite
+    √ hay las clientes previstas y su clave no se repite
+    √ hay las vehículos previstas y su clave no se repite
+    √ hay las refacciones previstas y su clave no se repite
+    √ hay las órdenes previstas y su clave no se repite
+    √ hay las citas previstas y su clave no se repite (1 ms)
+    √ hay las mantenimientos previstas y su clave no se repite
+    √ no se fija ningún identificador (1 ms)
+    √ las referencias entre entidades existen (2 ms)
+  datos evidentemente ficticios
+    √ todos los correos son @example.com (dominio reservado, RFC 2606) y los teléfonos empiezan con 000 (1 ms)
+    √ las placas empiezan con DEM y las referencias de pago digital son simuladas (1 ms)
+    √ los textos caben en sus columnas (2 ms)
+  cuentas y configuración
+    √ las cuentas coinciden con las que reciben contraseña (1 ms)
+    √ los siete ajustes son los del sistema y respetan sus límites
+    √ hay tipos con intervalo en días y en kilómetros
+    √ hay clientes con más de un vehículo y todos tienen alguno
+  inventario
+    √ quedan 2 refacciones bajo mínimo y 1 agotada, y ninguna en negativo (1 ms)
+    √ hay 1 sin precio de venta, 1 sin precio de compra y 1 inactiva sin usos (1 ms)
+    √ todo uso lleva precio salvo el caso demostrativo de la refacción sin precio
+  órdenes, cobros y tickets
+    √ cubren los 7 estados, asignadas al mecánico de demostración (1 ms)
+    √ solo la orden en espera guarda su estado anterior y solo la cancelada su motivo (1 ms)
+    √ hay cierres del mes anterior y del actual
+    √ una sola orden activa está detenida; las demás cambiaron hace un día o menos (1 ms)
+    √ ningún hecho histórico es futuro ni ocurre antes de crearse su orden (13 ms)
+    √ el kilometraje de un vehículo no retrocede entre sus órdenes (1 ms)
+    √ hay 12 cobros o más con todos los métodos, completos y parciales (1 ms)
+    √ ningún cobro excede el total; las entregadas están liquidadas (1 ms)
+    √ hay 2 tickets, de órdenes liquidadas y con «Próximo servicio» (1 ms)
+  citas y mantenimientos
+    √ hay citas del día anterior, del día y del siguiente, completadas y canceladas (1 ms)
+    √ hay mantenimientos vencidos, próximos (por fecha y kilometraje) y completados (1 ms)
+
+PASS tests/unit/demo-dates.test.js
+  fecha de referencia
+    √ acepta una fecha real con el formato AAAA-MM-DD (1 ms)
+    √ rechaza «30-11-2026» (7 ms)
+    √ rechaza «2026-02-30» (1 ms)
+    √ rechaza «2026-13-01»
+    √ rechaza «2026-1-5» (1 ms)
+    √ rechaza «»
+    √ rechaza «hoy»
+  con una referencia posterior a hoy
+    √ los hechos se toman respecto de ahora (1 ms)
+    √ una hora de hoy que aún no llega se queda en ahora
+    √ las citas y los mantenimientos siguen a la referencia
+  límites de mes y de año
+    √ al inicio del mes, los hechos del mes actual no pasan al anterior
+    √ en enero, el mes anterior es diciembre del año previo
+    √ con una referencia pasada nada queda después de ella
+    √ el inventario inicial es anterior a cualquier orden
+  coherencia de las órdenes en cualquier día de carga
+    √ cargando el 2026-11-01 00:05:00 nada es futuro ni anterior a su orden (2 ms)
+    √ cargando el 2026-11-03 08:00:00 nada es futuro ni anterior a su orden (2 ms)
+    √ cargando el 2026-11-29 23:59:00 nada es futuro ni anterior a su orden (1 ms)
+    √ cargando el 2027-01-01 07:00:00 nada es futuro ni anterior a su orden (1 ms)
+    √ cargando el 2027-03-15 12:00:00 nada es futuro ni anterior a su orden (1 ms)
+
+Summary of all failing tests
+FAIL tests/integration/notifications-calculo.test.js (15.852 s)
+  ● GET /api/notifications: forma de la respuesta (CA-1) › sin avisos devuelve { total: 0, noLeidos: 0, datos: [] }
+
+    Duplicate entry 'admin' for key 'users.username'
+
+      45 |     ['mecanico', 'Mecánico', 'MECHANIC'],
+      46 |   ]) {
+    > 47 |     await getPool().query(
+         |                     ^
+      48 |       'INSERT INTO users (username, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)',
+      49 |       [username, `${username}@motorix.local`, hash, nombre, rol]
+      50 |     );
+
+      at prepararEntorno (tests/integration/notifications-calculo.test.js:47:21)
+      at Object.<anonymous> (tests/integration/notifications-calculo.test.js:102:24)
+
+Test Suites: 1 failed, 130 passed, 131 total
+Tests:       1 failed, 1678 passed, 1679 total
+Snapshots:   0 total
+Time:        324.631 s, estimated 451 s
+Ran all test suites.
+
+================ SALIDA 2: notifications-calculo sola ================
+> motorix-server@0.1.0 test
+> node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand tests/integration/notifications-calculo.test.js
+
+(node:25752) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/notifications-calculo.test.js (15.867 s)
+  GET /api/notifications: forma de la respuesta (CA-1)
+    √ sin avisos devuelve { total: 0, noLeidos: 0, datos: [] } (363 ms)
+    √ un mantenimiento vencido por fecha genera MANTENIMIENTO:<id>:VENCIDO con el texto del contrato (318 ms)
+    √ un mantenimiento vencido por kilometraje indica los kilómetros superados (331 ms)
+    √ un mantenimiento cuyo umbral de fecha es hoy se anuncia como «vence hoy» (310 ms)
+    √ cada aviso expone solo los campos del contrato (320 ms)
+  orden y conteo (CA-1)
+    √ dentro del grupo el más vencido va primero y total = noLeidos (321 ms)
+  coincidencia con el panel de control y con la lista de Mantenimientos (CA-5)
+    √ los avisos de vencido coinciden con mantenimientos.vencidos del panel y con isOverdue de la lista (345 ms)
+  los avisos se derivan al consultar y no se copian a otra tabla (CA-2)
+    √ consultar no escribe nada: solo existe notification_reads y queda vacía (333 ms)
+    √ el aviso refleja de inmediato los datos reales: al completar el mantenimiento desaparece (322 ms)
+  mantenimiento próximo (FR-012, CA-3)
+    √ a 30 días del umbral de fecha es próximo, con el texto del contrato (319 ms)
+    √ a 31 días del umbral de fecha todavía no es próximo (312 ms)
+    √ a 1,000 km del umbral de kilometraje es próximo y a 1,001 km no (331 ms)
+    √ con ambos umbrales dentro del margen el detalle los menciona a los dos (318 ms)
+    √ un mantenimiento vencido es aviso de vencido y no de próximo (311 ms)
+    √ un mantenimiento CANCELLED cercano no genera aviso (306 ms)
+    √ un mantenimiento COMPLETED cercano no genera aviso (323 ms)
+    √ los próximos del centro son un subconjunto de mantenimientos.proximos del panel (326 ms)
+    √ dentro del grupo el más cercano va primero (312 ms)
+  cita del día (FR-011, CA-3)
+    √ una cita de hoy PROGRAMADA genera CITA:<id>:HOY con hora, cliente, placas y motivo (328 ms)
+    √ una cita de hoy CANCELADA no genera aviso (324 ms)
+    √ una cita de hoy COMPLETADA no genera aviso (309 ms)
+    √ las citas de otro día (ayer o mañana) no generan aviso de cita del día (315 ms)
+    √ las citas del día van ordenadas por hora (333 ms)
+  orden de presentación entre grupos
+    √ vencidos, próximos y citas aparecen en ese orden (317 ms)
+  stock bajo o agotado (FR-002, CA-3)
+    √ 0 < stock <= mínimo genera STOCK:<id>:BAJO con el texto del contrato (314 ms)
+    √ stock igual al mínimo ya es stock bajo (304 ms)
+    √ stock 0 genera STOCK:<id>:AGOTADO (313 ms)
+    √ una refacción inactiva o con stock por encima del mínimo no genera aviso (311 ms)
+    √ los agotados van primero y después los de menos existencias (313 ms)
+    √ al reponer el stock por encima del mínimo el aviso desaparece (313 ms)
+    √ al pasar de bajo a agotado la clave cambia (vuelve como no leído) (315 ms)
+    √ el stock va entre los vencidos y los próximos en el orden de presentación (315 ms)
+  coincidencia del stock con el panel de control y con el inventario (CA-5)
+    √ bajo + agotado = inventario.stockBajo del panel = refacciones activas con lowStock de GET /api/parts (323 ms)
+  orden detenida (FR-010, CA-3)
+    √ una orden RECIBIDO sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (309 ms)
+    √ una orden DIAGNOSTICO sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (309 ms)
+    √ una orden EN_REPARACION sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (314 ms)
+    √ una orden ESPERANDO_REFACCION sin cambio de estado hace 5 días genera ORDEN:<id>:DETENIDA (313 ms)
+    √ el plazo es estrictamente de más de 3 días (72 horas) (320 ms)
+    √ una orden TERMINADO nunca genera aviso de orden detenida (316 ms)
+    √ una orden ENTREGADO nunca genera aviso de orden detenida (313 ms)
+    √ una orden CANCELADA nunca genera aviso de orden detenida (303 ms)
+    √ cambiar el estado de la orden quita el aviso (322 ms)
+    √ editar motivo, notas o kilometraje no reinicia el plazo: el aviso sigue (321 ms)
+    √ reasignar el mecánico tampoco reinicia el plazo (323 ms)
+    √ la más antigua va primero dentro del grupo (321 ms)
+    √ las órdenes detenidas van entre los vencidos y el stock en el orden de presentación (315 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       46 passed, 46 total
+Snapshots:   0 total
+Time:        15.948 s, estimated 16 s
+Ran all test suites matching /tests\\integration\\notifications-calculo.test.js/i.

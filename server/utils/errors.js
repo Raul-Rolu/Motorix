@@ -35,6 +35,13 @@ export const errores = {
     new AppError(401, 'SESION_EXPIRADA', 'La sesión ha expirado; inicie sesión de nuevo.'),
   noAutorizado: () =>
     new AppError(403, 'NO_AUTORIZADO', 'No tiene permisos para realizar esta operación.'),
+  // 009-despliegue-cumplimiento (FR-013): demasiados intentos fallidos desde un origen.
+  demasiadosIntentos: () =>
+    new AppError(
+      429,
+      'DEMASIADOS_INTENTOS',
+      'Demasiados intentos fallidos. Espere 15 minutos y vuelva a intentar.'
+    ),
   recursoNoEncontrado: (recurso = 'El recurso solicitado') =>
     new AppError(404, 'RECURSO_NO_ENCONTRADO', `${recurso} no existe.`),
   clienteNoEncontrado: () =>

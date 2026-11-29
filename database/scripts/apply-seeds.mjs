@@ -7,67 +7,60 @@
  * re-ejecutarse sin duplicar registros. La base nunca queda vacía tras la
  * instalación inicial.
  *
- * Uso:
- *   node database/scripts/apply-seeds.mjs
+ * Son datos de EJEMPLO con contraseñas publicadas: con `DB_SSL=true` (una base
+ * alojada) solo se permiten sobre una base de pruebas (009-despliegue-cumplimiento,
+ * FR-030).
+ *
+ * Uso (requiere `npm ci` en server/):
+ *   node database/scripts/apply-seeds.mjs [--sin-env] [--hasta=NNN]
  */
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
-import mysql from 'mysql2/promise';
+import {
+  connect,
+  describeTarget,
+  isTestDatabase,
+  loadEnvironment,
+  parseArgs,
+  requireDatabaseEnv,
+  runCli,
+  selectSeeds,
+} from './cli.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const seedsDir = path.join(__dirname, '..', 'seeds');
+const seedsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'seeds');
 
-dotenv.config({ path: path.join(__dirname, '..', '..', 'server', '.env') });
+runCli('Error al aplicar seeds', async () => {
+  const argumentos = parseArgs(process.argv.slice(2), { flags: ['sin-env'], values: ['hasta'] });
+  await loadEnvironment(argumentos['sin-env']);
+  requireDatabaseEnv();
+  console.log(describeTarget());
 
-const host = process.env.DB_HOST ?? 'localhost';
-const port = Number(process.env.DB_PORT ?? 3306);
-const user = process.env.DB_USER;
-const password = process.env.DB_PASSWORD;
-const database = process.env.DB_NAME;
+  if (process.env.DB_SSL === 'true' && !isTestDatabase(process.env.DB_NAME)) {
+    throw new Error(
+      'Los seeds de ejemplo no se aplican a una base alojada que no sea de pruebas (nombre terminado en _test). ' +
+        'Para el despliegue use la carga de demostración.'
+    );
+  }
 
-if (!user || !database) {
-  console.error(
-    'Faltan variables de entorno: DB_USER y DB_NAME son obligatorias. ' +
-      'Copia server/.env.example a server/.env y complétalo.'
+  const files = selectSeeds(
+    (await readdir(seedsDir)).filter((file) => file.endsWith('.sql')).sort(),
+    argumentos.hasta
   );
-  process.exit(1);
-}
+  if (files.length === 0) {
+    console.log('No hay scripts de seeds en database/seeds/.');
+    return;
+  }
 
-async function main() {
-  const connection = await mysql.createConnection({
-    host,
-    port,
-    user,
-    password,
-    database,
-    multipleStatements: true,
-  });
-
+  const connection = await connect(process.env, { multipleStatements: true });
   try {
-    const files = (await readdir(seedsDir))
-      .filter((file) => file.endsWith('.sql'))
-      .sort();
-
-    if (files.length === 0) {
-      console.log('No hay scripts de seeds en database/seeds/.');
-      return;
-    }
-
     for (const file of files) {
       const sql = await readFile(path.join(seedsDir, file), 'utf8');
       await connection.query(sql);
       console.log(`Seed aplicado (idempotente): ${file}`);
     }
-
     console.log('Seeds aplicados. La base cuenta con datos de ejemplo.');
   } finally {
     await connection.end();
   }
-}
-
-main().catch((error) => {
-  console.error('Error al aplicar seeds:', error.message);
-  process.exit(1);
 });

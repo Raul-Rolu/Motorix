@@ -5,6 +5,15 @@
 import 'dotenv/config';
 import { crearApp } from './app.js';
 import { getPool } from './config/db.js';
+import { getTimeZoneOffset } from './config/db-options.js';
+import { validateEnvironment } from './utils/env-check.js';
+
+// Con un entorno inválido no se arranca (009, FR-016). El mensaje no muestra valores.
+const problemas = validateEnvironment(process.env);
+if (problemas.length > 0) {
+  console.error(`No se puede arrancar el servidor:\n- ${problemas.join('\n- ')}`);
+  process.exit(1);
+}
 
 const puerto = Number(process.env.PORT ?? 3000);
 
@@ -18,7 +27,8 @@ const app = crearApp();
  */
 async function diagnosticoDeArranque() {
   console.log(
-    `Base de datos: ${process.env.DB_NAME} en ${process.env.DB_HOST ?? 'localhost'}:${process.env.DB_PORT ?? 3306}`
+    `Base de datos: ${process.env.DB_NAME} en ${process.env.DB_HOST ?? 'localhost'}:${process.env.DB_PORT ?? 3306}` +
+      ` | TLS: ${process.env.DB_SSL === 'true' ? 'sí' : 'no'} | Desfase horario: ${getTimeZoneOffset()}`
   );
   try {
     await getPool().query('SELECT 1 FROM audit_log LIMIT 1');

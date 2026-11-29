@@ -108,7 +108,7 @@ Petición: `{ "contrasenaActual": "********", "contrasenaNueva": "********" }`
   "id": 3,
   "fullName": "María López",
   "phone": "5512345678",
-  "email": "maria@ejemplo.com",
+  "email": "maria@example.com",
   "active": true,
   "vehiculos": [
     { "id": 1, "plates": "ABC-123", "brand": "Nissan", "model": "Versa", "year": 2019 }

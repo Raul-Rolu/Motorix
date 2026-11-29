@@ -4,47 +4,26 @@
  *
  * Aplica los scripts SQL de `database/migrations/` en orden numérico, los registra
  * en la tabla `schema_migrations` y omite los ya aplicados. Puede ejecutarse
- * tantas veces como sea necesario sin volver a aplicar lo ya aplicado.
+ * tantas veces como sea necesario sin volver a aplicar lo ya aplicado. En TiDB usa
+ * las variantes de `database/migrations/tidb/` y las registra con el nombre
+ * original (009-despliegue-cumplimiento).
  *
- * Uso (desde la raíz del repo o desde database/):
- *   node database/scripts/apply-migrations.mjs
+ * Uso (desde la raíz del repo; requiere `npm ci` en server/):
+ *   node database/scripts/apply-migrations.mjs [--sin-env]
+ *
+ * `--sin-env` no carga server/.env (para usar `node --env-file=…`).
  */
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
-import mysql from 'mysql2/promise';
+import { readFile } from 'node:fs/promises';
+import { listMigrations, readServerVersion } from '../../server/config/migration-files.js';
+import { connect, describeTarget, loadEnvironment, parseArgs, requireDatabaseEnv, runCli } from './cli.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const migrationsDir = path.join(__dirname, '..', 'migrations');
+runCli('Error al aplicar migraciones', async () => {
+  const argumentos = parseArgs(process.argv.slice(2), { flags: ['sin-env'] });
+  await loadEnvironment(argumentos['sin-env']);
+  requireDatabaseEnv();
+  console.log(describeTarget());
 
-// El backend guarda sus variables en server/.env; se carga si existe.
-dotenv.config({ path: path.join(__dirname, '..', '..', 'server', '.env') });
-
-const host = process.env.DB_HOST ?? 'localhost';
-const port = Number(process.env.DB_PORT ?? 3306);
-const user = process.env.DB_USER;
-const password = process.env.DB_PASSWORD;
-const database = process.env.DB_NAME;
-
-if (!user || !database) {
-  console.error(
-    'Faltan variables de entorno: DB_USER y DB_NAME son obligatorias. ' +
-      'Copia server/.env.example a server/.env y complétalo.'
-  );
-  process.exit(1);
-}
-
-async function main() {
-  const connection = await mysql.createConnection({
-    host,
-    port,
-    user,
-    password,
-    database,
-    multipleStatements: true,
-  });
-
+  const connection = await connect(process.env, { multipleStatements: true });
   try {
     // Registro de migraciones aplicadas (idempotente).
     await connection.query(`
@@ -55,41 +34,40 @@ async function main() {
       )
     `);
 
-    const [appliedRows] = await connection.query(
-      'SELECT filename FROM schema_migrations'
-    );
+    const [appliedRows] = await connection.query('SELECT filename FROM schema_migrations');
     const applied = new Set(appliedRows.map((row) => row.filename));
+    const migrations = listMigrations({ version: await readServerVersion(connection) });
 
-    const files = (await readdir(migrationsDir))
-      .filter((file) => file.endsWith('.sql'))
-      .sort();
-
-    if (files.length === 0) {
+    if (migrations.length === 0) {
       console.log('No hay scripts de migración en database/migrations/.');
       return;
     }
 
-    for (const file of files) {
-      if (applied.has(file)) {
-        console.log(`Omitida (ya aplicada): ${file}`);
+    let count = 0;
+    const variants = [];
+    for (const migration of migrations) {
+      if (applied.has(migration.name)) {
+        console.log(`Omitida (ya aplicada): ${migration.name}`);
         continue;
       }
-      const sql = await readFile(path.join(migrationsDir, file), 'utf8');
-      await connection.query(sql);
-      await connection.query(
-        'INSERT INTO schema_migrations (filename) VALUES (?)',
-        [file]
-      );
-      console.log(`Migración aplicada: ${file}`);
+      const suffix = migration.variant ? ' (variante TiDB)' : '';
+      try {
+        await connection.query(await readFile(migration.path, 'utf8'));
+      } catch (error) {
+        throw new Error(
+          `falló ${migration.name}${suffix} y no quedó registrada: ${error.message}. ` +
+            'No repita la migración sobre esta base: siga «Si una migración falla a la mitad» de la guía.'
+        );
+      }
+      await connection.query('INSERT INTO schema_migrations (filename) VALUES (?)', [migration.name]);
+      console.log(`Migración aplicada: ${migration.name}${suffix}`);
+      count += 1;
+      if (migration.variant) variants.push(migration.name);
     }
 
+    console.log(`Aplicadas ahora: ${count}. Con variante TiDB: ${variants.join(', ') || 'ninguna'}.`);
     console.log('Migraciones al día.');
   } finally {
     await connection.end();
   }
-}
-
-main().catch((error) => {
-  console.error('Error al aplicar migraciones:', error.message);
-  process.exit(1);
 });

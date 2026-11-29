@@ -4,29 +4,35 @@
  * Crea la base de prueba si no existe, aplica las migraciones reales del
  * repositorio y expone utilidades para limpiar las tablas entre suites.
  * Las pruebas SIEMPRE corren contra `motorix_test`, nunca contra la base
- * principal.
+ * principal: toda operación se detiene si el nombre de la base no termina en
+ * `_test` (009-despliegue-cumplimiento, T026).
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
 import { setPool, closePool } from '../../config/db.js';
+import { POOL_SETTINGS, applySessionTimeZone, getConnectionOptions } from '../../config/db-options.js';
+import { listMigrations, readServerVersion } from '../../config/migration-files.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const migrationsDir = path.join(__dirname, '..', '..', '..', 'database', 'migrations');
+/** Detiene cualquier operación sobre una base que no sea de pruebas. */
+function exigirBaseDePruebas(base) {
+  if (!String(base ?? '').endsWith('_test')) {
+    throw new Error(
+      `Operación detenida: la base de pruebas debe terminar en "_test" (configurada: "${base ?? ''}").`
+    );
+  }
+}
 
+/** Opciones de conexión sin base seleccionada (incluyen TLS con `DB_SSL=true`). */
 export function credencialesBasePruebas() {
-  return {
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? 3306),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-  };
+  const { database, ...credenciales } = getConnectionOptions();
+  return credenciales;
 }
 
 export function nombreBasePruebas() {
-  return process.env.DB_TEST_NAME ?? 'motorix_test';
+  const base = process.env.DB_TEST_NAME ?? 'motorix_test';
+  exigirBaseDePruebas(base);
+  return base;
 }
 
 /** Crea la base de pruebas (si falta) y aplica todas las migraciones reales. */
@@ -45,11 +51,15 @@ export async function prepararBaseDePruebas() {
 
   // multipleStatements: cada archivo .sql contiene varias sentencias
   // (CREATE TABLE + CREATE INDEX), igual que el runner database/scripts.
-  const poolPruebas = mysql.createPool({
-    ...credenciales,
-    database: base,
-    multipleStatements: true,
-  });
+  // Misma zona horaria y mismos ajustes de pool que el servidor (T035).
+  const poolPruebas = applySessionTimeZone(
+    mysql.createPool({
+      ...credenciales,
+      ...POOL_SETTINGS,
+      database: base,
+      multipleStatements: true,
+    })
+  );
 
   // Registro idempotente de migraciones, igual que apply-migrations.mjs:
   // solo se aplican las que faltan (los CREATE INDEX no son repetibles).
@@ -65,18 +75,16 @@ export async function prepararBaseDePruebas() {
   );
   const yaAplicadas = new Set(aplicadas.map((fila) => fila.filename));
 
-  const archivos = readdirSync(migrationsDir)
-    .filter((archivo) => archivo.endsWith('.sql'))
-    .sort();
-  for (const archivo of archivos) {
-    if (yaAplicadas.has(archivo)) {
+  const migraciones = listMigrations({ version: await readServerVersion(poolPruebas) });
+  for (const migracion of migraciones) {
+    if (yaAplicadas.has(migracion.name)) {
       continue;
     }
-    const sql = readFileSync(path.join(migrationsDir, archivo), 'utf8');
+    const sql = readFileSync(migracion.path, 'utf8');
     await poolPruebas.query(sql);
     await poolPruebas.query(
       'INSERT INTO schema_migrations (filename) VALUES (?)',
-      [archivo]
+      [migracion.name]
     );
   }
 
@@ -89,6 +97,8 @@ export async function prepararBaseDePruebas() {
 export async function limpiarTablas() {
   const { getPool } = await import('../../config/db.js');
   const pool = getPool();
+  const [actual] = await pool.query('SELECT DATABASE() AS base');
+  exigirBaseDePruebas(actual[0]?.base);
   await pool.query('SET FOREIGN_KEY_CHECKS = 0');
   await pool.query('DELETE FROM order_entries');
   await pool.query('DELETE FROM order_services');

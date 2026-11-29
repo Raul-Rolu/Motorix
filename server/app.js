@@ -6,7 +6,10 @@
  */
 import express from 'express';
 import { getPool } from './config/db.js';
+import { cors } from './middlewares/cors.js';
 import { errorHandler } from './middlewares/error-handler.js';
+import { createAttemptLimiter } from './middlewares/rate-limit.js';
+import { getTrustProxyHops } from './utils/env-check.js';
 import { authRoutes } from './routes/auth-routes.js';
 import { userRoutes } from './routes/user-routes.js';
 import { clientRoutes } from './routes/client-routes.js';
@@ -27,23 +30,54 @@ import { auditRoutes } from './routes/audit-routes.js';
 import { termsRoutes } from './routes/terms-routes.js';
 import { reportRoutes } from './routes/report-routes.js';
 
-export function crearApp() {
+/** Tiempo máximo que la salud espera a la base antes de darla por caída (FR-015). */
+const ESPERA_SALUD_MS = 3000;
+
+/** ¿La base contesta a tiempo? Nunca lanza. */
+async function baseResponde() {
+  let limite;
+  const consulta = (async () => {
+    await getPool().query('SELECT 1');
+    return true;
+  })().catch(() => false);
+  const espera = new Promise((resolver) => {
+    limite = setTimeout(() => resolver(false), ESPERA_SALUD_MS);
+  });
+  try {
+    return await Promise.race([consulta, espera]);
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+/**
+ * @param {{ limiteIntentos?: { max?: number, windowMs?: number } }} [opciones]
+ *   `limiteIntentos` solo se usa desde las pruebas: no hay ninguna variable de
+ *   entorno que debilite el límite en producción.
+ */
+export function crearApp({ limiteIntentos } = {}) {
   const app = express();
 
+  // Detrás del proxy del proveedor, el origen real sale de X-Forwarded-For solo
+  // para el número de saltos configurado (FR-012).
+  app.set('trust proxy', getTrustProxyHops());
+  app.use(cors());
+  // Antes de leer el cuerpo, para que también cuenten las peticiones mal formadas.
+  app.use(['/api/auth/login', '/api/auth/change-password'], createAttemptLimiter(limiteIntentos));
   app.use(express.json());
 
-  // Salud del servicio y de la conexión a la base de datos.
+  // Salud del servicio y de la conexión a la base de datos: 503 si la base falla.
   app.get('/api/health', async (req, res) => {
-    let baseDatos = 'ok';
-    try {
-      await getPool().query('SELECT 1');
-    } catch {
-      baseDatos = 'error';
+    if (process.env.LOG_CLIENT_IP === 'true') {
+      // Temporal, solo en el registro del servicio, para ajustar TRUST_PROXY.
+      const reenviadas = String(req.headers['x-forwarded-for'] ?? '').split(',').filter((v) => v.trim());
+      console.log(`[proxy] IP resuelta: ${req.ip} | direcciones en X-Forwarded-For: ${reenviadas.length}`);
     }
-    res.json({
+    const ok = await baseResponde();
+    res.status(ok ? 200 : 503).json({
       servicio: 'motorix-api',
-      estado: baseDatos === 'ok' ? 'ok' : 'degradado',
-      baseDatos,
+      estado: ok ? 'ok' : 'degradado',
+      baseDatos: ok ? 'ok' : 'error',
     });
   });
 

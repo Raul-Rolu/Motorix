@@ -1,5 +1,5 @@
 name: motorix_client
-description: "Cliente de escritorio de Motorix - Sistema de Gestión para Taller Mecánico."
+description: "Cliente de escritorio y web de Motorix - Sistema de Gestión para Taller Mecánico."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -41,6 +41,8 @@ dependencies:
   google_fonts: ^6.2.1
   fl_chart: ^0.69.0
   data_table_2: ^2.5.14
+  # APIs del navegador para la versión web (009, research R-15)
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:
