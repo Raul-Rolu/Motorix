@@ -4,6 +4,8 @@
 /// solo lo muestra e imprime, sin persistir importes (CA-4, research D4).
 library;
 
+import 'terms.dart' show fechaCorta;
+
 /// Un servicio facturado del ticket (nombre + precio unitario del trabajo).
 class TicketPartida {
   final String nombre;
@@ -85,6 +87,16 @@ class TicketPago {
         return metodo;
     }
   }
+}
+
+/// Fecha de emisión del ticket en la hora local del equipo: `05/10/2026 12:10`.
+/// La API la envía en tiempo universal; si no se puede leer, se devuelve igual
+/// (009-despliegue-cumplimiento, T110).
+String formatTicketDate(String value) {
+  final date = DateTime.tryParse(value)?.toLocal();
+  if (date == null) return value;
+  String two(int number) => number.toString().padLeft(2, '0');
+  return '${fechaCorta(date)} ${two(date.hour)}:${two(date.minute)}';
 }
 
 /// Próximo servicio del ticket (008-configuracion-seguridad-reportes, FR-009,

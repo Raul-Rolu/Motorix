@@ -1,0 +1,65 @@
+CLIENTE WEB: ANÁLISIS, PRUEBAS Y GUION DE COMPILACIÓN (T072)
+
+Fecha: 2026-11-28 | Rama: 009-despliegue-cumplimiento | Cambios sin commit sobre f0ac9cd
+Flutter 3.47.2 (Dart 3.13.2)
+
+== Primero en rojo ==
+platform_actions_test.dart y login_privacy_link_test.dart no compilaban: la capa de plataforma no existía.
+
+== flutter analyze ==
+5 avisos de nivel «info», ninguno en archivos de este tramo (el comando termina con código distinto de 0):
+  lib/providers/parts_provider.dart:77, 78, 79 y 80  use_null_aware_elements
+  test/payment_flow_test.dart:88                     unnecessary_this
+Sin errores ni advertencias.
+
+== flutter test ==
++362: All tests passed!
+Línea base: 351 pruebas; 11 nuevas.
+
+== flutter test --platform chrome test/web ==
+NO SE PUDO EJECUTAR en la terminal del asistente: la suite no llega a cargar y hubo que cortarla
+(«Connection closed before test suite loaded», tras cortar el proceso). Una prueba trivial temporal
+tampoco cargó con Chrome, con Edge ni con --wasm, así que la causa está en el ejecutor de pruebas de
+navegador en ese entorno. Pendiente de ejecutar por el usuario (paso 4.4).
+
+Verificación sustituta: las mismas comprobaciones compiladas con «dart compile js» y ejecutadas en
+Google Chrome sin ventana (guion temporal, fuera del repositorio):
+OK  la exportación condicional usa la versión web
+OK  nombre saneado (mal_nombre_.csv)
+OK  enlace blob pulsado dentro del documento
+OK  bytes idénticos con BOM
+OK  descarga con clic real sin errores
+OK  el ticket se abre antes de cualquier espera
+OK  mismo HTML
+OK  ventana nula produce el aviso
+OK  abre aviso-privacidad.html
+Chrome sin ventana tampoco se cerró solo y registró caídas de su proceso gráfico en ese entorno.
+
+== client/tool/build_web.ps1 (powershell -ExecutionPolicy Bypass -File, desde la raíz) ==
+Se esperaba código 1 en las tres primeras direcciones (inválidas) y 0 en la última (de ejemplo).
+
+-ApiUrl http://motorix-api.example.com/api
+Error: la dirección de la API debe empezar con https://
+código de salida: 1
+
+-ApiUrl https://motorix-api.example.com
+Error: la dirección de la API debe terminar en /api y no llevar espacios, parámetros ni otros símbolos
+código de salida: 1
+
+-ApiUrl https://motorix-api.example.com/api/
+Error: la dirección de la API no debe terminar con /
+código de salida: 1
+
+-ApiUrl https://motorix-api.example.com/api
+√ Built build\web
+Compilación web correcta: client/build/web
+API configurada: https://motorix-api.example.com/api
+código de salida: 0
+La salida de client/build/web incluye aviso-privacidad.html y robots.txt, contiene la dirección indicada
+y no contiene localhost:3000 (comprobaciones del propio guion).
+
+== Paso 4.4, ejecutado por el usuario (2026-11-28) ==
+flutter test --platform chrome test/web: se quedó en «loading» (06:33 +0 en
+platform_actions_web_test.dart, más de 6 minutos) y el usuario lo detuvo con Ctrl+C.
+Decisión del usuario: aceptar la verificación sustituta (9 de 9) y seguir con las pruebas manuales
+de la web. Las 5 pruebas de test/web quedan escritas y SIN EJECUTAR (deuda D2).

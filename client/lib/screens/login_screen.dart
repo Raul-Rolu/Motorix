@@ -2,17 +2,30 @@
 ///
 /// Campo único de identificación: acepta usuario O correo electrónico (RN-16).
 /// Valida los campos en la interfaz y muestra los errores del servidor sin
-/// revelar si la cuenta existe.
+/// revelar si la cuenta existe. En la versión web enlaza el aviso de privacidad
+/// (009-despliegue-cumplimiento, T070; FR-029).
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../config/theme.dart';
 import '../providers/auth_provider.dart';
+import '../services/platform/platform_actions.dart' as platform;
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  /// Solo la versión web enlaza el aviso; se fija en las pruebas.
+  final bool mostrarAvisoPrivacidad;
+
+  /// Se inyecta en las pruebas; por omisión abre la página pública del aviso.
+  final Future<void> Function() abrirAviso;
+
+  const LoginScreen({
+    super.key,
+    this.mostrarAvisoPrivacidad = kIsWeb,
+    this.abrirAviso = platform.openPrivacyNotice,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -41,6 +54,17 @@ class _LoginScreenState extends State<LoginScreen> {
     );
     if (exito && mounted) {
       Navigator.of(context).pushNamedAndRemoveUntil('/inicio', (ruta) => false);
+    }
+  }
+
+  Future<void> _abrirAviso() async {
+    try {
+      await widget.abrirAviso();
+    } on platform.BlockedWindowException catch (bloqueo) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(bloqueo.message), backgroundColor: MotorixColores.error),
+      );
     }
   }
 
@@ -149,6 +173,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               )
                             : const Text('Iniciar sesión'),
                       ),
+                      if (widget.mostrarAvisoPrivacidad) ...[
+                        const SizedBox(height: MotorixEspaciados.s),
+                        TextButton(
+                          key: const Key('enlaceAvisoPrivacidad'),
+                          onPressed: _abrirAviso,
+                          style: TextButton.styleFrom(foregroundColor: MotorixColores.acento),
+                          child: const Text('Aviso de privacidad'),
+                        ),
+                      ],
                     ],
                   ),
                 ),

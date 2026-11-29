@@ -151,7 +151,7 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 - [X] T057 [US4] Crear `database/scripts/build-privacy-page.mjs` y generar `client/web/aviso-privacidad.html` (legible, sin guiones ni recursos externos, con `noindex`) y `client/web/robots.txt`, con los colores, la tipografía y los espaciados reales de la aplicación (`client/lib/config/theme.dart`), según la tabla «Página pública del aviso» de `contracts/cliente-web.md`; no usar la paleta de `docs/design-system.md` (FR-029, deuda D1)
 - [X] T058 [US4] Crear `database/scripts/publish-terms.mjs`: función reutilizable y línea de órdenes según `contracts/scripts.md` y la tabla de estados de `data-model.md`
 - [X] T059 [US4] Ejecutar las pruebas T051 a T053 y `server/tests/integration/seed-terms.test.js`; guardar `docs/evidencias/sprint-9-despliegue/08-textos.txt`
-- [ ] T060 [US4] USUARIO: leer y aprobar los textos y ejecutar los pasos 3.1 a 3.7 de `quickstart.md`; hacer commit del tramo 3 (`database/legal/`)
+- [X] T060 [US4] USUARIO: leer y aprobar los textos y ejecutar los pasos 3.1 a 3.7 de `quickstart.md`; hacer commit del tramo 3 (`database/legal/`)
 
 **Punto de control**: textos aprobados y publicables.
 
@@ -165,24 +165,25 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 
 ### Pruebas de US3 (escribirlas primero)
 
-- [ ] T061 [P] [US3] Prueba en `client/test/platform_actions_test.dart`: en escritorio se conserva «Archivo guardado en {ruta}.»; el mensaje de descarga es el que entrega la plataforma; un bloqueo de ventana muestra «El navegador bloqueó la ventana. Permita las ventanas emergentes e intente de nuevo.» (FR-019, FR-020, FR-022)
-- [ ] T062 [P] [US3] Prueba en `client/test/login_privacy_link_test.dart`: el enlace «Aviso de privacidad» aparece en modo web y no en escritorio (FR-029, FR-022)
-- [ ] T063 [P] [US3] Prueba de navegador en `client/test/web/platform_actions_web_test.dart` (`@TestOn('browser')`): la descarga usa el nombre saneado y conserva los bytes con BOM; el ticket se abre con el mismo HTML; la ventana nula produce el aviso; si `flutter test` intentara compilarla fuera del navegador, moverla a `client/test_web/` y ajustar `quickstart.md` (FR-019, FR-020)
+- [X] T061 [P] [US3] Prueba en `client/test/platform_actions_test.dart`: en escritorio se conserva «Archivo guardado en {ruta}.»; el mensaje de descarga es el que entrega la plataforma; un bloqueo de ventana muestra «El navegador bloqueó la ventana. Permita las ventanas emergentes e intente de nuevo.» (FR-019, FR-020, FR-022)
+- [X] T062 [P] [US3] Prueba en `client/test/login_privacy_link_test.dart`: el enlace «Aviso de privacidad» aparece en modo web y no en escritorio (FR-029, FR-022)
+- [X] T063 [P] [US3] Prueba de navegador en `client/test/web/platform_actions_web_test.dart` (`@TestOn('browser')`): la descarga usa el nombre saneado y conserva los bytes con BOM; el ticket se abre con el mismo HTML; la ventana nula produce el aviso; si `flutter test` intentara compilarla fuera del navegador, moverla a `client/test_web/` y ajustar `quickstart.md` (FR-019, FR-020)
 
 ### Implementación de US3
 
-- [ ] T064 [US3] Agregar `web: ^1.1.0` en `client/pubspec.yaml` y actualizar `client/pubspec.lock` (FR-003)
-- [ ] T065 [US3] Crear `client/lib/services/platform/platform_actions.dart` (exportación condicional `dart.library.io` / `dart.library.js_interop`) y `platform_actions_stub.dart`
-- [ ] T066 [P] [US3] Crear `client/lib/services/platform/platform_actions_io.dart` con el comportamiento actual de guardado y apertura, sin cambios
-- [ ] T067 [P] [US3] Crear `client/lib/services/platform/platform_actions_web.dart` con `package:web`: descarga por `Blob`, ticket en pestaña nueva en el mismo gesto y apertura de `aviso-privacidad.html`
-- [ ] T068 [US3] Quitar `dart:io` de `client/lib/services/csv_export.dart` (se conserva `sanearNombreCsv`) y usar el mensaje de plataforma en `client/lib/providers/reports_provider.dart`
-- [ ] T069 [US3] Quitar `dart:io` de `client/lib/services/ticket_print.dart` (se conservan las funciones de HTML y texto) y mostrar los mensajes de plataforma en `client/lib/screens/ticket_screen.dart`
-- [ ] T070 [US3] Agregar el enlace al aviso en `client/lib/screens/login_screen.dart` con los tokens del tema de la aplicación (`MotorixColores`, `MotorixEspaciados`)
-- [ ] T071 [P] [US3] Crear `client/tool/build_web.ps1` (parámetro `-ApiUrl`; se invoca con `powershell -ExecutionPolicy Bypass -File client\tool\build_web.ps1 -ApiUrl <url>`, funciona desde la raíz y sale con código distinto de 0 al fallar): rechaza direcciones sin HTTPS, sin `/api` o con `/` final; compila con `--release --no-web-resources-cdn --dart-define=API_BASE_URL`; comprueba que la salida contenga la dirección, no contenga `localhost:3000` e incluya `aviso-privacidad.html` (FR-018, R-16)
-- [ ] T072 [US3] Probar `build_web.ps1`, invocado con `powershell -ExecutionPolicy Bypass -File` desde la raíz, con una dirección válida de ejemplo y tres inválidas, y ejecutar `flutter analyze`, `flutter test` y `flutter test --platform chrome test/web`; guardar `docs/evidencias/sprint-9-despliegue/09-suite-web.txt`
-- [ ] T073 [US3] USUARIO: ejecutar los pasos 4.5 a 4.10 de `quickstart.md` y anotar en `docs/evidencias/sprint-9-despliegue/10-web-local.md` el resultado de los 5 reportes, el ticket, los dominios de terceros y el escritorio
-- [ ] T074 [US3] Si los dominios observados difieren de lo que dice el aviso, corregir `database/legal/aviso-privacidad-v2.txt`, regenerar `client/web/aviso-privacidad.html` y repetir T051 y T052. Solo cuando el aviso sea definitivo, avisar al usuario de que puede hacer los pasos opcionales 4.11 y 4.12 (respaldo y publicación en su `motorix` local)
-- [ ] T075 [US3] **Corte del domingo 12:00**: deshabilitar en web, con «No disponible en la versión web; use la aplicación de escritorio.», solo lo que no pasara en T073, con su prueba en `client/test/platform_actions_test.dart`, y anotarlo como deuda; si todo pasó, registrar «no aplica» en `10-web-local.md` (FR-021)
+- [X] T064 [US3] Agregar `web: ^1.1.0` en `client/pubspec.yaml` y actualizar `client/pubspec.lock` (FR-003)
+- [X] T065 [US3] Crear `client/lib/services/platform/platform_actions.dart` (exportación condicional `dart.library.io` / `dart.library.js_interop`) y `platform_actions_stub.dart`
+- [X] T066 [P] [US3] Crear `client/lib/services/platform/platform_actions_io.dart` con el comportamiento actual de guardado y apertura, sin cambios
+- [X] T067 [P] [US3] Crear `client/lib/services/platform/platform_actions_web.dart` con `package:web`: descarga por `Blob`, ticket en pestaña nueva en el mismo gesto y apertura de `aviso-privacidad.html`
+- [X] T068 [US3] Quitar `dart:io` de `client/lib/services/csv_export.dart` (se conserva `sanearNombreCsv`) y usar el mensaje de plataforma en `client/lib/providers/reports_provider.dart`
+- [X] T069 [US3] Quitar `dart:io` de `client/lib/services/ticket_print.dart` (se conservan las funciones de HTML y texto) y mostrar los mensajes de plataforma en `client/lib/screens/ticket_screen.dart`
+- [X] T070 [US3] Agregar el enlace al aviso en `client/lib/screens/login_screen.dart` con los tokens del tema de la aplicación (`MotorixColores`, `MotorixEspaciados`)
+- [X] T071 [P] [US3] Crear `client/tool/build_web.ps1` (parámetro `-ApiUrl`; se invoca con `powershell -ExecutionPolicy Bypass -File client\tool\build_web.ps1 -ApiUrl <url>`, funciona desde la raíz y sale con código distinto de 0 al fallar): rechaza direcciones sin HTTPS, sin `/api` o con `/` final; compila con `--release --no-web-resources-cdn --dart-define=API_BASE_URL`; comprueba que la salida contenga la dirección, no contenga `localhost:3000` e incluya `aviso-privacidad.html` (FR-018, R-16)
+- [X] T072 [US3] Probar `build_web.ps1`, invocado con `powershell -ExecutionPolicy Bypass -File` desde la raíz, con una dirección válida de ejemplo y tres inválidas, y ejecutar `flutter analyze`, `flutter test` y `flutter test --platform chrome test/web`; guardar `docs/evidencias/sprint-9-despliegue/09-suite-web.txt`. Nota 2026-11-28: `flutter test --platform chrome` no carga (deuda D2); el usuario aceptó la verificación sustituta
+- [X] T110 [US3] Corregir la fecha del ticket (observación O1 del paso 4.8): mostrarla como `dd/mm/aaaa hh:mm` en hora local en la vista, el documento imprimible y el texto copiado, con prueba en `client/test/ticket_date_test.dart`; excepción a FR-022 aprobada por el usuario el 2026-11-28
+- [X] T073 [US3] USUARIO: ejecutar los pasos 4.5 a 4.10 de `quickstart.md` y anotar en `docs/evidencias/sprint-9-despliegue/10-web-local.md` el resultado de los 5 reportes, el ticket, los dominios de terceros y el escritorio
+- [X] T074 [US3] Si los dominios observados difieren de lo que dice el aviso, corregir `database/legal/aviso-privacidad-v2.txt`, regenerar `client/web/aviso-privacidad.html` y repetir T051 y T052. Solo cuando el aviso sea definitivo, avisar al usuario de que puede hacer los pasos opcionales 4.11 y 4.12 (respaldo y publicación en su `motorix` local)
+- [X] T075 [US3] **Corte del domingo 12:00**: deshabilitar en web, con «No disponible en la versión web; use la aplicación de escritorio.», solo lo que no pasara en T073, con su prueba en `client/test/platform_actions_test.dart`, y anotarlo como deuda; si todo pasó, registrar «no aplica» en `10-web-local.md` (FR-021)
 - [ ] T076 [US3] USUARIO: hacer commit del tramo 4 (`client/`)
 
 **Punto de control**: el cliente web funciona o avisa con claridad.
@@ -334,3 +335,4 @@ N1 (`research.md` desactualizado en R-01 y R-19) se resolvió el 2026-11-27.
 | ID | Deuda | Riesgo | Decisión |
 |---|---|---|---|
 | D1 | `docs/design-system.md` no coincide con la aplicación: define primario `#9B4F55`, fondo `#F5F2F1`, IBM Plex Sans vía `google_fonts` y tamaños 12, 14, 18 y 28; `client/lib/config/theme.dart` usa verde `#2E7D32`, fondo `#F7F8F7` y la tipografía por omisión de Material 3 | El Principio VIII exige seguir el documento: la aplicación y la página del aviso se desvían de él | Usuario, 2026-11-27: la página pública del aviso usa los valores reales de la aplicación. Alinear el documento o la aplicación queda pendiente del equipo (antes N2) |
+| D2 | `flutter test --platform chrome` se queda cargando (también con una prueba trivial) en el equipo del usuario y en la terminal del asistente; las 5 pruebas de `client/test/web/` no se han ejecutado. Causa no determinada | Un cambio en las acciones de navegador podría romperse sin que una prueba automática lo detecte | El usuario aceptó el 2026-11-28 la verificación sustituta (mismas comprobaciones compiladas y ejecutadas en Chrome sin ventana, 9 de 9) y las pruebas manuales del tramo 4 |

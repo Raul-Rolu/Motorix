@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import '../models/report.dart';
 import '../services/api_client.dart';
 import '../services/csv_export.dart';
+import '../services/platform/platform_actions.dart' as platform;
 import 'auth_provider.dart';
 
 /// Filtro de rango compartido por las pestañas.
@@ -24,7 +25,7 @@ enum FiltroRango { mesActual, mesAnterior, libre }
 /// Pestañas de la sección «Reportes» (el orden es el de la barra de pestañas).
 enum PestanaReporte { ingresos, servicios, productividad, refacciones, rotacion }
 
-/// Resultado de exportar: éxito (con la ruta guardada) o el mensaje a mostrar.
+/// Resultado de exportar: si tuvo éxito y el mensaje a mostrar.
 class ResultadoExportacion {
   final bool exito;
   final String mensaje;
@@ -36,10 +37,14 @@ class ReportsProvider extends ChangeNotifier {
   final ApiClient api;
   final AuthProvider auth;
   final GuardarArchivo _guardarArchivo;
+  final platform.DownloadMessage _downloadMessage;
 
-  /// `guardarArchivo` se inyecta en las pruebas; por omisión guarda en Descargas.
-  ReportsProvider(this.api, this.auth, {GuardarArchivo? guardarArchivo})
-      : _guardarArchivo = guardarArchivo ?? guardarCsvEnDescargas {
+  /// `guardarArchivo` y `downloadMessage` se inyectan en las pruebas; por omisión
+  /// se usan los de la plataforma (Descargas en escritorio, descarga en web).
+  ReportsProvider(this.api, this.auth,
+      {GuardarArchivo? guardarArchivo, platform.DownloadMessage? downloadMessage})
+      : _guardarArchivo = guardarArchivo ?? platform.saveDownload,
+        _downloadMessage = downloadMessage ?? platform.downloadMessage {
     _usuarioId = auth.usuario?.id;
     auth.addListener(_alCambiarSesion);
   }
@@ -237,7 +242,7 @@ class ReportsProvider extends ChangeNotifier {
   // ----------------------------------------------------------------- Exportación
 
   /// Exporta a CSV el reporte de la pestaña activa con el filtro activo (todo el
-  /// rango, sin la página) y lo guarda en Descargas. No cambia lo que se ve. Los
+  /// rango, sin la página) y lo guarda o descarga según la plataforma. No cambia lo que se ve. Los
   /// mensajes son en español y nunca llevan trazas ni rutas del sistema de errores.
   Future<ResultadoExportacion> exportar() async {
     if (_liberado || auth.usuario == null) {
@@ -268,7 +273,7 @@ class ReportsProvider extends ChangeNotifier {
       try {
         final nombre = sanearNombreCsv(archivo.contentDisposition, 'motorix-$ruta.csv');
         final guardado = await _guardarArchivo(nombre, archivo.bytes);
-        return ResultadoExportacion(true, 'Archivo guardado en $guardado.');
+        return ResultadoExportacion(true, _downloadMessage(guardado));
       } catch (_) {
         return const ResultadoExportacion(false, 'No se pudo guardar el archivo.');
       }

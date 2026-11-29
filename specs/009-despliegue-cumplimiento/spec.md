@@ -221,7 +221,7 @@ Como responsable del despliegue, quiero cargar datos ficticios realistas con tre
 - **FR-019**: En web, la exportación de cada reporte DEBE descargar el archivo con el nombre del servidor y mostrar «Archivo descargado».
 - **FR-020**: En web, la impresión del ticket DEBE abrir una vista imprimible con el mismo contenido que en escritorio.
 - **FR-021**: Si no alcanza el tiempo para FR-019 o FR-020, la acción afectada DEBE quedar desactivada en web con un aviso claro, y la reducción DEBE anotarse como deuda.
-- **FR-022**: El cliente de escritorio DEBE conservar su comportamiento actual.
+- **FR-022**: El cliente de escritorio DEBE conservar su comportamiento actual. Excepción aprobada por el usuario el 2026-11-28: la fecha del ticket (vista, documento imprimible y texto copiado) se muestra como `dd/mm/aaaa hh:mm` en la hora local del equipo, en escritorio y en web.
 
 #### Textos legales (US4)
 

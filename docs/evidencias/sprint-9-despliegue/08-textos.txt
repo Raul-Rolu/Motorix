@@ -140,3 +140,12 @@ La prueba nueva falló primero (1 de 12) y pasa tras quitar la línea. Mismas 4 
 Test Suites: 4 passed, 4 total
 Tests:       87 passed, 87 total
 La suite completa no se repitió: el cambio solo afecta a robots.txt y a su prueba.
+
+== Ajuste del apartado 7 del aviso (paso 4.9, 2026-11-28) ==
+«tipografías» pasó a «tipografías y componentes gráficos». La prueba nueva falló primero (1 de 53).
+Tras el cambio y regenerar la página: 4 suites y 88 pruebas correctas.
+La suite completa no se repitió: el cambio solo afecta al aviso, su página y su prueba.
+
+== Decisión final sobre el apartado 7 (2026-11-28) ==
+El usuario dejó «tipografías». La prueba ajustada falló primero (1 de 53) y, tras restaurar la frase y
+regenerar la página, pasan las mismas 4 suites y 88 pruebas. Texto y página son iguales a los del commit f0ac9cd.

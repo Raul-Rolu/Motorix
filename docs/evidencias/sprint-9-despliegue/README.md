@@ -33,8 +33,8 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `07-api-local.txt` | Arranque, CORS, límite de intentos y salud, en local | T050 | Verificado el 2026-11-28: pasos 2.2 a 2.6 |
 | `afirmaciones-textos.md` | Cada afirmación de los textos legales con su comprobación | T056 | Aprobado por el usuario el 2026-11-28; pendientes aceptados: A4, A6, A15 y A17 a A22 (tramos 4 y 6) |
 | `08-textos.txt` | Pruebas de los textos y de la página del aviso | T059 | Verificado: 4 suites y 87 pruebas; suite completa 126 suites y 1538 pruebas. Textos aprobados y pasos 3.1 a 3.7 confirmados por el usuario el 2026-11-28, con publicación solo en motorix_test (T060) |
-| `09-suite-web.txt` | Análisis y pruebas del cliente, incluidas las de navegador | T072 | Pendiente |
-| `10-web-local.md` | Reportes, ticket, terceros y escritorio, probados a mano | T073 | Pendiente |
+| `09-suite-web.txt` | Análisis y pruebas del cliente, incluidas las de navegador | T072 | 2026-11-28: 362 pruebas y guion de compilación correctos. Las pruebas de navegador **no se ejecutaron** (se quedan cargando, también en el equipo del usuario); aceptada la verificación sustituta en Chrome, 9 de 9 (deuda D2) |
+| `10-web-local.md` | Reportes, ticket, terceros y escritorio, probados a mano | T073 | Verificado el 2026-11-28: pasos 4.5 a 4.10 correctos; corte no aplicado. Capturas `s9-02` a `s9-05` |
 | `11-demo-doble-corrida.txt` | Doble carga de demostración, local y en TiDB | T084, T085 | Pendiente |
 | `12-suites-finales.txt` | Suites completas finales | T086 | Pendiente |
 | `13-escenarios-locales.txt` | Guiones de escenarios contra `motorix_test` local | T091 | Pendiente |

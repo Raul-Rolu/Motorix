@@ -1,14 +1,13 @@
 /// Generación e impresión del ticket de servicio (Sprint 4, US3; research D5).
 ///
-/// El ticket se serializa como un documento HTML autocontenido, se escribe en
-/// un archivo temporal y se abre con el programa predeterminado del sistema:
-/// desde ahí el usuario usa el diálogo de impresión nativo. Sin librerías
-/// nuevas (research D5): solo `dart:io`.
+/// El ticket se serializa como un documento HTML autocontenido y se abre según la
+/// plataforma (`platform/platform_actions.dart`, 009-despliegue-cumplimiento,
+/// T069): en escritorio con el programa predeterminado del sistema y en web en una
+/// pestaña nueva. Desde ahí se usa el diálogo de impresión.
 library;
 
-import 'dart:io';
-
 import '../models/ticket.dart';
+import 'platform/platform_actions.dart' as platform;
 
 /// Moneda legible para los importes del ticket ($ 1,234.50).
 String formatearMoneda(double valor) => '\$${valor.toStringAsFixed(2)}';
@@ -83,7 +82,7 @@ String construirHtmlTicket(TicketServicio ticket) {
     <tr><td>Cliente</td><td class="num">${_escapar(ticket.clienteNombre)}</td></tr>
     <tr><td>Vehículo</td><td class="num">${_escapar(ticket.vehiculoDescripcion)} · ${_escapar(ticket.placas)}</td></tr>
     <tr><td>Kilometraje registrado</td><td class="num">${ticket.kilometraje} km</td></tr>
-    <tr><td>Fecha</td><td class="num">${_escapar(ticket.fecha)}</td></tr>$proximoServicio
+    <tr><td>Fecha</td><td class="num">${_escapar(formatTicketDate(ticket.fecha))}</td></tr>$proximoServicio
   </table>
 
   <h2>Servicios</h2>
@@ -115,25 +114,10 @@ $pagos
 ''';
 }
 
-/// Escribe el ticket en un archivo temporal y lo abre para imprimir (D5).
-Future<File> abrirParaImprimir(TicketServicio ticket) async {
-  final html = construirHtmlTicket(ticket);
-  final nombre = 'ticket_${ticket.folio}.html';
-  final archivo = File(
-      '${Directory.systemTemp.path}${Platform.pathSeparator}$nombre');
-  await archivo.writeAsString(html, flush: true);
-
-  // Abre el documento con el programa predeterminado del sistema; desde ahí
-  // se usa el diálogo de impresión nativo (sin librerías nuevas).
-  if (Platform.isWindows) {
-    await Process.run('cmd', ['/c', 'start', '', archivo.path]);
-  } else if (Platform.isMacOS) {
-    await Process.run('open', [archivo.path]);
-  } else {
-    await Process.run('xdg-open', [archivo.path]);
-  }
-  return archivo;
-}
+/// Abre el ticket para imprimirlo (D5). No espera nada antes de abrirlo, para que
+/// el navegador lo asocie con el gesto de la persona usuaria.
+Future<void> abrirParaImprimir(TicketServicio ticket) =>
+    platform.openDocument('ticket_${ticket.folio}.html', construirHtmlTicket(ticket));
 
 /// Escapa el texto para insertarlo sin romper el HTML.
 String _escapar(String texto) => texto
@@ -151,7 +135,7 @@ String construirTextoTicket(TicketServicio ticket) {
     ..writeln('Cliente: ${ticket.clienteNombre}')
     ..writeln(
         'Vehículo: ${ticket.vehiculoDescripcion} · ${ticket.placas} · ${ticket.kilometraje} km')
-    ..writeln('Fecha: ${ticket.fecha}')
+    ..writeln('Fecha: ${formatTicketDate(ticket.fecha)}')
     ..writeln('Servicios:');
   for (final servicio in ticket.servicios) {
     buffer.writeln('  - ${servicio.nombre}: ${formatearMoneda(servicio.precio)}');

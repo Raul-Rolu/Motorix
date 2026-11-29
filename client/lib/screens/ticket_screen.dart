@@ -1,8 +1,8 @@
 /// Vista del ticket de servicio (Sprint 4, US3; FR-011 a FR-013).
 ///
 /// Muestra el contenido vivo del ticket (folio único por orden, CA-4) y
-/// permite imprimirlo: el documento se genera como HTML temporal y se abre
-/// con el diálogo de impresión del sistema (research D5, sin librerías nuevas).
+/// permite imprimirlo: el documento se genera como HTML y se abre según la
+/// plataforma para usar el diálogo de impresión (research D5).
 library;
 
 import 'package:flutter/material.dart';
@@ -12,12 +12,16 @@ import 'package:provider/provider.dart';
 import '../config/theme.dart';
 import '../models/ticket.dart';
 import '../providers/ticket_provider.dart';
+import '../services/platform/platform_actions.dart' as platform;
 import '../services/ticket_print.dart';
 
 class TicketScreen extends StatefulWidget {
   final int orderId;
 
-  const TicketScreen({super.key, required this.orderId});
+  /// Se inyecta en las pruebas; por omisión abre el ticket en la plataforma.
+  final Future<void> Function(TicketServicio ticket) imprimir;
+
+  const TicketScreen({super.key, required this.orderId, this.imprimir = abrirParaImprimir});
 
   @override
   State<TicketScreen> createState() => _TicketScreenState();
@@ -35,14 +39,14 @@ class _TicketScreenState extends State<TicketScreen> {
     });
   }
 
-  /// Genera el HTML temporal y abre el diálogo de impresión del sistema (D5).
+  /// Genera el HTML y lo abre para imprimirlo (D5).
   Future<void> _imprimir() async {
     final ticket = context.read<TicketsProvider>().ticket;
     if (ticket == null) return;
 
     setState(() => _imprimiendo = true);
     try {
-      await abrirParaImprimir(ticket);
+      await widget.imprimir(ticket);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -50,6 +54,11 @@ class _TicketScreenState extends State<TicketScreen> {
               'Ticket ${ticket.folio} abierto; use el diálogo de impresión para imprimirlo.'),
           backgroundColor: MotorixColores.exito,
         ),
+      );
+    } on platform.BlockedWindowException catch (bloqueo) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(bloqueo.message), backgroundColor: MotorixColores.error),
       );
     } catch (_) {
       if (!mounted) return;
@@ -175,7 +184,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       '${ticket.vehiculoDescripcion} · ${ticket.placas}'),
                   _fila('Kilometraje registrado',
                       '${ticket.kilometraje} km'),
-                  _fila('Fecha', ticket.fecha),
+                  _fila('Fecha', formatTicketDate(ticket.fecha)),
                   // 008 (FR-009): solo los tickets nuevos con servicios con tipo e intervalo.
                   if (ticket.proximoServicio != null)
                     KeyedSubtree(

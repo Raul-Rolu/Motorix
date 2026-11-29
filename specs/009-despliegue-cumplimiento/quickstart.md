@@ -97,13 +97,13 @@ Pasos 2.2 a 2.6: use una segunda terminal para el servidor, siempre con `$env:DB
 | 4.1 | En `client`: `flutter pub get` | Sin errores |
 | 4.2 | `flutter analyze` | Sin problemas |
 | 4.3 | `flutter test` | Todas pasan |
-| 4.4 | `flutter test --platform chrome test/web` | Pasan |
+| 4.4 | `flutter test --platform chrome test/web` | Pasan. Si se queda en `loading`, deténgalo: deuda D2 de `tasks.md` |
 | 4.5 | Preparar `motorix_test` local: paso 1.2, 1.3, `node database\scripts\apply-seeds.mjs` con `DB_NAME=motorix_test` y arrancar la API como en 2.3 | API en 200 |
 | 4.6 | En `client`: `flutter run -d chrome --web-port 5000 --dart-define=API_BASE_URL=http://localhost:3000/api` | Pantalla de acceso con el enlace al aviso |
 | 4.7 | Entrar como administrador de ejemplo, aceptar términos y exportar los 5 reportes | 5 descargas, acentos correctos en Excel, «Archivo descargado.» |
 | 4.8 | Abrir un ticket e imprimir | Vista imprimible igual a la de escritorio |
 | 4.9 | Con las herramientas del navegador (F12, Red), recargar y anotar dominios ajenos | Coinciden con lo que dice el aviso; si no, ajustar el texto y repetir 3.3 a 3.5 |
-| 4.10 | `flutter run -d windows`, exportar un reporte e imprimir un ticket | Igual que antes |
+| 4.10 | `flutter run -d windows`, exportar un reporte e imprimir un ticket | Igual que antes, salvo la fecha del ticket (`dd/mm/aaaa hh:mm`, excepción a FR-022) |
 
 **Corte 12:00**: lo que no pase en 4.7 o 4.8 se desactiva con aviso. Commit.
 

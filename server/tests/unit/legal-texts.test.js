@@ -153,6 +153,12 @@ describe('afirmaciones sobre el sistema (FR-026)', () => {
     expect(plano(terminos)).toMatch(/pagos? digital(es)?.*simulad.*no.*dinero real/i);
   });
 
+  test('declara los recursos que el navegador puede pedir a Google', () => {
+    // La compilación que se publica sirve el motor gráfico desde el propio sitio.
+    expect(plano(integral())).toMatch(/solicitar tipografías a servidores de Google/);
+    expect(plano(integral())).not.toMatch(/componentes gráficos/);
+  });
+
   test('no promete que la administración pueda cambiar contraseñas', () => {
     expect(plano(terminos)).toMatch(/todavía no tiene una pantalla para cambiar la contraseña/i);
     expect(plano(terminos)).toMatch(/administración, que puede desactivar la cuenta/i);
