@@ -48,6 +48,15 @@ describe('dependencias', () => {
   });
 });
 
+describe('datos de las sondas', () => {
+  test('las sondas de restricciones usan el dominio reservado para ejemplos (RFC 2606)', () => {
+    const codigo = readFileSync(path.join(guiones, 'constraint-probes.mjs'), 'utf8');
+
+    expect(codigo).toContain('@example.com');
+    expect(codigo).not.toContain('@ejemplo.com');
+  });
+});
+
 describe('argumentos', () => {
   test('reconoce banderas y valores', () => {
     expect(parseArgs(['--sin-env', '--hasta=010'], { flags: ['sin-env'], values: ['hasta'] })).toEqual({

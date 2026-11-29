@@ -1,0 +1,78 @@
+CARGA DE DEMOSTRACIÓN: DOBLE CORRIDA, RECHAZO Y CARGA EN TiDB (T084, T085)
+
+Fecha: 2026-11-28 | Rama: 009-despliegue-cumplimiento | Fecha de referencia: --fecha=2026-11-30
+Pasos ejecutados por el usuario. Las comparaciones de conteos y la lectura de las salidas son del asistente.
+Se usaron contraseñas de prueba; ninguna aparece en las salidas.
+
+== 5.1 motorix_test local recreada y migrada ==
+Confirmado por el usuario. 23 migraciones registradas (conteos de 5.4).
+
+== 5.2 Sin --confirmar, con el archivo de la nube de pruebas ==
+Confirmado por el usuario: muestra el destino, pide --confirmar y no escribe. Salida no guardada.
+
+== 5.3 Primera carga local ==
+Confirmada por el usuario. Salida no guardada; su resultado se comprueba con los conteos de 5.4.
+
+== 5.4 y 5.5 Conteos tras la primera y la segunda carga (demo-1.json y demo-2.json) ==
+Comparación: servidor, migraciones, esquema y conteos iguales; 22 tablas y 191 filas en ambas.
+tabla                 1.a  2.a
+appointments           10   10
+audit_log               4    4
+client_notices          0    0
+clients                10   10
+inventory_movements    23   23
+maintenance_plans       6    6
+notification_reads      0    0
+order_entries          14   14
+order_labor             9    9
+order_parts            11   11
+order_services         13   13
+parts                  12   12
+payments               13   13
+schema_migrations      23   23
+service_orders         14   14
+service_types           4    4
+settings                7    7
+terms_acceptances       0    0
+terms_versions          1    1
+tickets                 2    2
+users                   3    3
+vehicles               12   12
+
+== Repetición adicional de la carga local (salida guardada) ==
+Base: motorix_test | Servidor: local | TLS: no | Desfase horario: -06:00
+Cuentas: creados 0, existentes 3
+Ajustes: creados 0, existentes 7
+Tipos de servicio: creados 0, existentes 4
+Clientes: creados 0, existentes 10
+Vehículos: creados 0, existentes 12
+Refacciones: creados 0, existentes 12
+Órdenes: creados 0, existentes 14
+Citas: creados 0, existentes 10
+Mantenimientos: creados 0, existentes 6
+Términos: la versión 2 ya existía.
+Carga de demostración completada.
+
+== 5.6 Contraseña corta (error esperado) ==
+Base: motorix_test | Servidor: local | TLS: no | Desfase horario: -06:00
+Error en la carga de demostración: DEMO_ADMIN_PASSWORD debe tener al menos 12 caracteres. DEMO_ADMIN_PASSWORD debe incluir una mayúscula. DEMO_ADMIN_PASSWORD debe incluir un número.
+Después del rechazo se volvieron a contar las filas: sin diferencias con la segunda carga (22 tablas).
+
+== 5.7 Carga en TiDB motorix_test ==
+Un primer intento fue rechazado porque DEMO_ADMIN_PASSWORD del archivo de la nube de pruebas tenía menos
+de 12 caracteres; el usuario la corrigió en su archivo (fuera del repositorio) y repitió. Salida final:
+Base: motorix_test | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Cuentas: creados 3, existentes 0
+Ajustes: creados 7, existentes 0
+Tipos de servicio: creados 4, existentes 0
+Clientes: creados 10, existentes 0
+Vehículos: creados 12, existentes 0
+Refacciones: creados 12, existentes 0
+Cobros: creados 13, existentes 0
+Tickets: creados 2, existentes 0
+Órdenes: creados 14, existentes 0
+Citas: creados 10, existentes 0
+Mantenimientos: creados 6, existentes 0
+Términos: versión 2 publicada, sin aceptaciones.
+Carga de demostración completada.
+Los conteos en TiDB no se consultaron aparte: el resultado es el informe de la propia carga.

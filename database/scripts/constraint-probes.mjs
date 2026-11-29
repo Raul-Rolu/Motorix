@@ -76,7 +76,7 @@ async function createFixture(connection) {
     return result.insertId;
   };
 
-  const user = await insert('users', { username: tag, email: `${tag}@ejemplo.com`, password_hash: '!', full_name: 'Prueba', role: 'ADMIN' });
+  const user = await insert('users', { username: tag, email: `${tag}@example.com`, password_hash: '!', full_name: 'Prueba', role: 'ADMIN' });
   const client = await insert('clients', { full_name: 'Prueba', phone: '5500000000' });
   const vehicle = await insert('vehicles', { client_id: client, plates: tag.slice(0, 20), brand: 'M', model: 'M', year: 2020 });
   await insert('appointments', { client_id: client, vehicle_id: vehicle, appointment_date: '2000-01-01', appointment_time: '10:00:00', reason: 'Prueba', created_by: user });

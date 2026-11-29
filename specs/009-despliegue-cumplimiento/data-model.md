@@ -37,7 +37,7 @@ La crea solo la persona usuaria. Estado final de la entrega: `admin` aceptó la 
 
 ## Conjunto de demostración
 
-Todo es ficticio: correos `@ejemplo.com`, teléfonos evidentemente inventados, placas y domicilios de ejemplo.
+Todo es ficticio: correos `@example.com` (dominio reservado por RFC 2606), teléfonos evidentemente inventados, placas y domicilios de ejemplo.
 
 | Entidad | Cantidad | Clave natural para no duplicar | Variedad obligatoria |
 |---|---|---|---|
