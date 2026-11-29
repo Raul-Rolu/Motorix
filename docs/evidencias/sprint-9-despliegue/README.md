@@ -37,7 +37,7 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `10-web-local.md` | Reportes, ticket, terceros y escritorio, probados a mano | T073 | Verificado el 2026-11-28: pasos 4.5 a 4.10 correctos; corte no aplicado. Capturas `s9-02` a `s9-05` |
 | `11-demo-doble-corrida.txt` | Doble carga de demostración, local y en TiDB | T084, T085 | Verificado el 2026-11-28: segunda carga sin diferencias (22 tablas, 191 filas), rechazo sin escritura y carga completa en TiDB `motorix_test` |
 | `12-suites-finales.txt` | Suites completas finales | T086 | 2026-11-28: 130 de 131 suites en la corrida completa (1678 de 1679); la que falló pasa sola (46 de 46), deuda D3. Flutter 369 |
-| `13-escenarios-locales.txt` | Guiones de escenarios contra `motorix_test` local | T091 | Pendiente |
+| `13-escenarios-locales.txt` | Guiones de escenarios contra `motorix_test` local | T091 | Verificado el 2026-11-28: P1, P2 y P3 (81/81) sin verificaciones fallidas; guion de lectura contra la API local, 3 de 3 (T088) |
 | `14-migraciones-nube.txt` | Migraciones sobre `motorix` en la nube | T093 | Pendiente |
 | `15-api-publica.txt` | Salud pública y ajuste del proxy | T094, T095 | Pendiente |
 | `16-carga-ensayo.txt` | Carga de ensayo | T098 | Pendiente |

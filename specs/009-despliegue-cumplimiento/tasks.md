@@ -211,7 +211,7 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 - [X] T084 [US6] USUARIO: ejecutar los pasos 5.1 a 5.6 de `quickstart.md` (doble corrida local y rechazo) y guardar `docs/evidencias/sprint-9-despliegue/11-demo-doble-corrida.txt`
 - [X] T085 [US6] USUARIO: ejecutar el paso 5.7 sobre TiDB `motorix_test` y agregar su salida a `docs/evidencias/sprint-9-despliegue/11-demo-doble-corrida.txt`
 - [X] T086 [US6] Ejecutar `npm.cmd test` y `flutter test` completos y guardar `docs/evidencias/sprint-9-despliegue/12-suites-finales.txt` (FR-041, SC-009)
-- [ ] T087 [US6] USUARIO: hacer commit del tramo 5 (`database/demo/`)
+- [X] T087 [US6] USUARIO: hacer commit del tramo 5 (`database/demo/`)
 
 **Punto de control**: la carga es repetible y las suites están en verde.
 
@@ -225,13 +225,13 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 
 ### Pruebas de US5 (escribirlas primero)
 
-- [ ] T088 [P] [US5] Prueba en `server/tests/integration/smoke-readonly.test.js` contra una API local sobre `motorix_test`: solo emite las 8 peticiones de `contracts/scripts.md`; no consulta panel, pagos ni tickets ni acepta términos; se detiene ante el primer acceso fallido; respeta `--terminos-aceptados`; las filas y las huellas de todas las tablas (`check-schema --conteos --huellas`) son idénticas antes y después; no muestra contraseñas ni tokens (FR-037, SC-005)
+- [X] T088 [P] [US5] Prueba en `server/tests/integration/smoke-readonly.test.js` contra una API local sobre `motorix_test`: solo emite las 8 peticiones de `contracts/scripts.md`; no consulta panel, pagos ni tickets ni acepta términos; se detiene ante el primer acceso fallido; respeta `--terminos-aceptados`; las filas y las huellas de todas las tablas (`check-schema --conteos --huellas`) son idénticas antes y después; no muestra contraseñas ni tokens (FR-037, SC-005)
 
 ### Implementación de US5
 
-- [ ] T089 [US5] Crear `server/scripts/smoke-readonly.js` con lista cerrada de peticiones y contraseñas leídas de las variables `DEMO_*`
-- [ ] T090 [P] [US5] Completar la guía en `specs/009-despliegue-cumplimiento/quickstart.md` con cualquier diferencia real de los tramos 1 a 5 y enlazarla desde `README.md`, declarando que los pagos digitales son simulados y no registran dinero; comprobar que la guía conserva y refleja lo implementado en «Si una migración falla a la mitad», el respaldo y la restauración, y las advertencias sobre la salud 503 en Render y la publicación de una versión posterior de los términos (FR-036, FR-039)
-- [ ] T091 [US5] USUARIO: ejecutar los escenarios locales, pasos 6.1 a 6.5, y guardar `docs/evidencias/sprint-9-despliegue/13-escenarios-locales.txt`; si alguno choca con una regla nueva, ajustar la corrida sin editar los guiones ni debilitar producción y anotar la causa (FR-037)
+- [X] T089 [US5] Crear `server/scripts/smoke-readonly.js` con lista cerrada de peticiones y contraseñas leídas de las variables `DEMO_*`
+- [X] T090 [P] [US5] Completar la guía en `specs/009-despliegue-cumplimiento/quickstart.md` con cualquier diferencia real de los tramos 1 a 5 y enlazarla desde `README.md`, declarando que los pagos digitales son simulados y no registran dinero; comprobar que la guía conserva y refleja lo implementado en «Si una migración falla a la mitad», el respaldo y la restauración, y las advertencias sobre la salud 503 en Render y la publicación de una versión posterior de los términos (FR-036, FR-039)
+- [X] T091 [US5] USUARIO: ejecutar los escenarios locales, pasos 6.1 a 6.5, y guardar `docs/evidencias/sprint-9-despliegue/13-escenarios-locales.txt`; si alguno choca con una regla nueva, ajustar la corrida sin editar los guiones ni debilitar producción y anotar la causa (FR-037)
 - [ ] T092 [US5] USUARIO: commit, push, pull request y merge a `main`, comprobando que no viaje ningún `.env` (paso 6.6, `specs/009-despliegue-cumplimiento/quickstart.md`)
 - [ ] T093 [US5] USUARIO: crear `$HOME\motorix-nube.env`, comprobar que `motorix` de la nube está vacía (respaldo) y aplicar las migraciones, pasos 6.7 a 6.9; evidencia `docs/evidencias/sprint-9-despliegue/14-migraciones-nube.txt`
 - [ ] T094 [US5] USUARIO: crear el Web Service y comprobar salud, pasos 6.10 y 6.11; evidencia `docs/evidencias/sprint-9-despliegue/15-api-publica.txt`

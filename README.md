@@ -2,7 +2,7 @@
 
 Motorix es una aplicación de escritorio y web para administrar un taller mecánico: base de clientes y vehículos, citas, órdenes de servicio con historial e inventario, y —desde el **Sprint 4**— **pagos, tickets imprimibles y panel de control**.
 
-> **Mini-sprint 009 (en curso):** la versión web y el despliegue en la nube se están preparando. Hasta terminarlo, la forma comprobada de usar Motorix es la aplicación de escritorio con MySQL local. Guía: `specs/009-despliegue-cumplimiento/quickstart.md`.
+> **Mini-sprint 009 (en curso):** la versión web y el despliegue en la nube se están preparando. Hasta terminarlo, la forma comprobada de usar Motorix es la aplicación de escritorio con MySQL local. **Guía de despliegue paso a paso:** [specs/009-despliegue-cumplimiento/quickstart.md](specs/009-despliegue-cumplimiento/quickstart.md) (incluye respaldo, restauración y qué hacer si una migración falla). En el sistema publicado, los **pagos digitales son simulados**: no se conecta ningún proveedor de pago y no registran dinero real.
 
 ## Stack tecnológico
 

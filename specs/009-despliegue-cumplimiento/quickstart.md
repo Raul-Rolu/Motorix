@@ -26,6 +26,18 @@ Evidencia: guarde salidas con `| Out-File -Encoding utf8 docs\evidencias\sprint-
 
 ---
 
+## Reglas de operación (aprendidas en los tramos 1 a 5)
+
+- **Las pruebas de integración vacían `motorix_test`.** No las ejecute mientras esté probando a mano contra esa base.
+- **Antes de una corrida completa** (`npm.cmd test`), recree y migre `motorix_test` (pasos 1.2 y 1.3): si conserva datos, la primera suite puede fallar (deuda D3).
+- **Compruebe la primera línea de cada guion** (`Base: …`). Si `DB_NAME` no está definida en la terminal, los guiones usan la de `server/.env`, que es su `motorix` local.
+- **Contraseñas de demostración**: 12 caracteres o más, con mayúscula, minúscula y número, distintas entre sí y no publicadas. También las de prueba del archivo `motorix-nube-test.env`.
+- Para definirlas sin que se vean:
+  `foreach ($n in 'DEMO_ADMIN_PASSWORD','DEMO_RECEPCION_PASSWORD','DEMO_MECANICO_PASSWORD') { $s = Read-Host $n -AsSecureString; Set-Item "Env:$n" ([Net.NetworkCredential]::new('', $s).Password) }`
+- Los **pagos digitales son simulados**: no se conecta ningún proveedor y no registran dinero real.
+
+---
+
 ## Tramo 1. Constitución y TiDB (sábado, antes de las 13:00)
 
 | Paso | Usted ejecuta | Verifique |
@@ -126,8 +138,8 @@ Pasos 2.2 a 2.6: use una segunda terminal para el servidor, siempre con `$env:DB
 | 5.4 | `node database\scripts\check-schema.mjs --conteos --salida=$env:TEMP\demo-1.json` | Cantidades de [data-model](./data-model.md) |
 | 5.5 | Repetir 5.3 y 5.4 con `demo-2.json`; `git diff --no-index $env:TEMP\demo-1.json $env:TEMP\demo-2.json` | Sin diferencias de conteos |
 | 5.6 | Ejecutar 5.3 con una contraseña corta | Se detiene sin escribir |
-| 5.7 | `Remove-Item Env:DB_NAME, Env:DEMO_*`; luego el comando de 5.2 con `--confirmar=motorix_test --fecha=2026-11-30` | Carga completa en TiDB `motorix_test` |
-| 5.8 | En `server`: `npm.cmd test` | Todo verde; guardar salida |
+| 5.7 | `Remove-Item Env:DB_NAME, Env:DEMO_*`; luego el comando de 5.2 con `--confirmar=motorix_test --fecha=2026-11-30` | Carga completa en TiDB `motorix_test`. Las contraseñas de prueba salen del archivo; si alguna no cumple las reglas, la carga se detiene sin escribir: corríjala en el archivo y repita |
+| 5.8 | En `server`: `npm.cmd test` | Todo verde; guardar salida. Antes, recree y migre `motorix_test` (1.2 y 1.3) |
 | 5.9 | En `client`: `flutter test` | Todo verde; guardar salida |
 
 **Compuerta**: 5.5, 5.8 y 5.9. Commit.
@@ -140,7 +152,7 @@ Pasos 2.2 a 2.6: use una segunda terminal para el servidor, siempre con `$env:DB
 
 | Paso | Usted ejecuta | Verifique |
 |---|---|---|
-| 6.1 | 1.2, 1.3 y `node database\scripts\apply-seeds.mjs --hasta=010` con `DB_NAME=motorix_test`; servidor con `$env:PORT='3055'` | API arriba |
+| 6.1 | 1.2, 1.3 y `node database\scripts\apply-seeds.mjs --hasta=010` con `DB_NAME=motorix_test`; servidor con `$env:PORT='3055'` | API arriba. Defina `$env:DB_NAME` antes de migrar y deje apagada la API normal |
 | 6.2 | `node docs\evidencias\sprint-7-configuracion\escenarios-p1-api.mjs http://localhost:3055` | Todas las verificaciones pasan |
 | 6.3 | Detener; repetir 6.1 con `--hasta=011` y puerto 3056 | API arriba |
 | 6.4 | `node docs\evidencias\sprint-7-configuracion\escenarios-p2-api.mjs http://localhost:3056` | Pasan |
@@ -153,7 +165,7 @@ Pasos 2.2 a 2.6: use una segunda terminal para el servidor, siempre con `$env:DB
 | 6.6 | `git status`, commit, push, pull request y merge a `main` | `main` contiene el tramo 5; ningún `.env` incluido |
 | 6.7 | `notepad $HOME\motorix-nube.env` (`DB_NAME=motorix`, contraseñas definitivas) | Fuera del repositorio |
 | 6.8 | `node --env-file="$HOME\motorix-nube.env" database\scripts\check-schema.mjs --sin-env --conteos` | Base `motorix` vacía: no hay nada que exportar. Si tiene datos, deténgase y exporte como en 7.3 |
-| 6.9 | `node --env-file="$HOME\motorix-nube.env" database\scripts\apply-migrations.mjs --sin-env` | 23 aplicadas |
+| 6.9 | `node --env-file="$HOME\motorix-nube.env" database\scripts\apply-migrations.mjs --sin-env` | 23 aplicadas. Antes, en el editor SQL de TiDB, `SELECT @@global.tidb_enable_check_constraint;` debe devolver 1 |
 | 6.10 | Render, **Web Service** gratuito: rama `main`, Root Directory `server`, Build `npm ci --omit=dev`, Start `npm start`, Health Check Path `/api/health`; variables de [configuración](./contracts/configuracion.md) con `TRUST_PROXY=1` y `LOG_CLIENT_IP=true` | Despliegue en vivo; el registro muestra TLS y `-06:00` |
 | 6.11 | `curl.exe -i https://<api>.onrender.com/api/health` | 200 |
 | 6.12 | Abrir health desde su navegador y revisar el registro | La IP resuelta es la suya. Si no, subir `TRUST_PROXY` y repetir |
