@@ -48,8 +48,9 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `19-lectura-final.txt` | Comprobaciones de lectura tras la carga final | T104 | Verificado el 2026-11-29: 8 de 8; filas y huellas idénticas antes y después |
 | `20-migraciones-local.txt` | Migraciones en base local nueva y segunda corrida | SC-002 | Verificado el 2026-11-29: 23 aplicadas y después 0 |
 | `21-suite-final.txt` | Suite completa del servidor al cierre | SC-009 | Verificado el 2026-11-29: 133 de 133 suites y 1700 de 1700 pruebas |
+| `22-lectura-publica-2026-11-29.txt` | Comprobaciones de lectura repetidas antes de la revisión | T109, SC-001 | Verificado el 2026-11-29: 8 de 8, código 0, con `admin` con los términos aceptados |
 | `deuda-tecnica.md` | Deuda con su riesgo; pagos digitales simulados | T101 | Redactado el 2026-11-29: deuda con su riesgo, defectos vistos y lo no comprobado; pagos simulados declarados |
-| `criterios-exito.md` | SC-001 a SC-012 con su evidencia y estado real | T107 | Estado al 2026-11-29: 6 cumplidos (uno con salvedad y otro solo en local), 3 en parte, 2 pendientes y 1 no cumplido; incluye la revisión de secretos (T106) |
+| `criterios-exito.md` | SC-001 a SC-012 con su evidencia y estado real | T107 | Estado al 2026-11-29: 8 cumplidos (dos con salvedad y otro solo en local), 3 en parte y 1 no cumplido; incluye la revisión de secretos (T106) |
 
 ## Compuertas
 

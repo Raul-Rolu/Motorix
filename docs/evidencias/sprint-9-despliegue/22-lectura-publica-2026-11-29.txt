@@ -1,0 +1,11 @@
+API: https://motorix-v1ah.onrender.com/api | Web: https://motorix-web-1dgc.onrender.com
+OK    1. Salud de la API y de la base
+OK    2. Aplicación web publicada y apuntando a la API
+OK    3. Aviso de privacidad público (versión 2)
+OK    4. El cliente web tiene permiso de origen
+OK    5. Un origen ajeno no tiene permiso
+OK    6. Sin sesión no se consultan usuarios
+OK    7. Acceso de las tres cuentas
+OK    8. Términos vigentes por cuenta
+Resultado: 8 de 8 comprobaciones correctas.
+Código: 0

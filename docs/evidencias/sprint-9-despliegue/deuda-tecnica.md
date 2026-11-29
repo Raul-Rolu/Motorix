@@ -1,6 +1,6 @@
 # Deuda técnica del mini-sprint 009
 
-Tarea T101 (FR-039, FR-040). Fecha: 2026-11-29. Nada de esta lista está corregido.
+Tarea T101 (FR-039, FR-040). Fecha: 2026-11-29. Nada de esta lista está corregido, salvo las partes que indica la sección 5.
 
 > **Los pagos digitales son una demostración simulada.** No se conecta ningún proveedor de pago y **no registran dinero real**. Los importes de «Mercado Pago» que muestran los reportes del sistema publicado son datos ficticios.
 
@@ -16,7 +16,7 @@ Tarea T101 (FR-039, FR-040). Fecha: 2026-11-29. Nada de esta lista está corregi
 | F6 | La sesión se pierde al recargar y las rutas de la aplicación no comprueban la sesión | Recargar obliga a entrar de nuevo. Una sección puede intentarse abrir por su dirección sin sesión; los datos siguen protegidos porque la API exige sesión (401) | `client/lib/main.dart`; recarga observada (`10-web-local.md`); 401 público (`15-api-publica.txt`). La apertura por dirección no se probó en el navegador |
 | F7 | Los contadores de intentos fallidos viven en memoria | Se pierden al reiniciar o suspenderse el servicio gratuito, y el límite vuelve a empezar | `server/middlewares/rate-limit.js`; research |
 | F8 | La página pública del aviso se actualiza a mano | Si se publica una versión 3 desde el sistema, la página seguirá mostrando la 2 hasta regenerarla y republicar el cliente. **No publicar versiones durante la revisión** | `quickstart.md`, «Advertencias de operación» |
-| F9 | Los guiones de escenarios no se ejecutan contra la dirección pública | Allí solo hay comprobaciones de solo lectura: ningún flujo de escritura se ha verificado de punta a punta en la nube | FR-037 |
+| F9 | Los guiones de escenarios no se ejecutan contra la dirección pública | En la nube las comprobaciones automáticas son de solo lectura. Se verificó un flujo de escritura, la aceptación de los términos como `admin`; los demás no se han verificado allí de punta a punta | FR-037; `capturas/16-terminos.png`, `22-lectura-publica-2026-11-29.txt` |
 | F10 | `docs/design-system.md` no coincide con la aplicación (D1) | El documento define otra paleta, tipografía y tamaños que `client/lib/config/theme.dart`; la aplicación y la página del aviso se desvían del Principio VIII | Decisión del usuario del 2026-11-27: la página del aviso usa los valores reales |
 
 **Funciones desactivadas por falta de tiempo (T075): ninguna.** Los reportes y el ticket funcionaron en la web.
@@ -52,3 +52,16 @@ Ya existían antes de este mini-sprint. No afectan a los datos.
 | Restauración en TiDB | El respaldo se hizo y se comprobó sobre TiDB; la restauración solo está probada en MySQL local |
 | Plan gratuito | El servicio puede suspenderse sin uso y no garantiza conservar la información. Una base caída o sin cuota deja la salud en 503 y el proveedor deja de enviar tráfico |
 | Revisión legal | Los textos son un ejercicio académico sin revisión de un profesional |
+
+## 5. Errores registrados en Jira
+
+Anteriores a este mini-sprint (proyecto MXP). Revisados el 2026-11-29 leyendo el código, sin reproducirlos en la aplicación. En Jira siguen en «Por hacer», dentro de la épica «Deuda técnica conocida» (MXP-35). Las rutas parten de `client/lib/`, salvo las que empiezan con `server/`.
+
+| ID | Error | ¿Corregido? | Base de lo afirmado |
+|---|---|---|---|
+| MXP-28 | No se pueden agregar servicios ni mano de obra a una orden desde la aplicación | **En parte**: se agregan servicios, pero no mano de obra. El botón tampoco distingue el rol ni se oculta en las órdenes en estado Recibido | `screens/order_detail_screen.dart` envía siempre `SERVICE`; `widgets/add_service_dialog.dart` |
+| MXP-29 | La pantalla de cobro no se recarga sola tras un cambio de saldo | No. Solo «Generar cobro nuevo», tras un cobro desfasado, consulta el saldo actual para el importe | `screens/payment_form_screen.dart` muestra el saldo recibido al abrirse |
+| MXP-31 | Recepción ve los botones de alta y edición de refacciones, aunque la API responde 403 | No | `screens/parts_screen.dart` no comprueba el rol; `server/routes/part-routes.js` exige administración |
+| MXP-32 | Fechas en formato `aaaa-mm-dd` en pantalla | No, salvo la «Fecha» del ticket. Incluye O5 | `screens/appointments_screen.dart`, `screens/maintenances_screen.dart`, `screens/vehicle_history_screen.dart`; `capturas/18-ticket-vista-previa.png` |
+| MXP-33 | El estado del pago aparece en inglés («COMPLETED») | No en la pantalla del ticket. La versión impresa no incluye ese estado | `screens/ticket_screen.dart` |
+| MXP-34 | La etiqueta de stock no se refresca | **En parte**: el listado de inventario se actualiza; la ficha de la refacción y el selector de la orden pueden mostrar el valor anterior | `screens/part_form_screen.dart`, `screens/order_detail_screen.dart` |
