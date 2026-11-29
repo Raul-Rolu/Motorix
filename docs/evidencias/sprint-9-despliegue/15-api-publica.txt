@@ -1,0 +1,81 @@
+API PUBLICADA EN RENDER: SALUD Y AJUSTE DEL PROXY (T094, T095; pasos 6.10 a 6.13)
+
+Dirección de la API: https://motorix-v1ah.onrender.com
+Fechas: 2026-11-28 (primer despliegue) y 2026-11-29 (cierre) | Código: main, merge 43a2ca7 (PR #6)
+No se incluyen direcciones IP del usuario, el nombre del servidor de la base ni valores secretos.
+
+== 6.10 Servicio ==
+Web Service gratuito creado por el usuario según el bloque 5 de la guía. Último despliegue en estado «Live»
+(«Environment updated»), según el usuario.
+
+== 6.11 Salud, con el registro temporal de IP activo ==
+HTTP/1.1 200 OK
+Date: Sun, 29 Nov 2026 04:00:30 GMT
+Content-Type: application/json; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+cf-cache-status: DYNAMIC
+etag: W/"39-4RRCpqdbZ0n2843pdYli5S4/9YI"
+Server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+alt-svc: h3=":443"; ma=86400
+
+{"servicio":"motorix-api","estado":"ok","baseDatos":"ok"}
+
+== 6.12 Ajuste de TRUST_PROXY (observado por el usuario en el registro del servicio) ==
+Con TRUST_PROXY=1 la dirección resuelta era una interna de Render (10.x).
+Valor final: TRUST_PROXY=3, con 3 direcciones en X-Forwarded-For (N = 3). Con él se resuelve la IP
+pública del usuario, que comprobó contra una página de «mi IP».
+
+== 6.13 Cabecera falsa ==
+Petición con «X-Forwarded-For: 1.2.3.4»: la dirección resuelta no fue 1.2.3.4; siguió siendo la del usuario.
+Registro temporal retirado: LOG_CLIENT_IP se eliminó y, tras el despliegue, no aparecen líneas [proxy] nuevas.
+
+== Salud final, sin registro de IP ==
+HTTP/1.1 200 OK
+Date: Sun, 29 Nov 2026 15:21:44 GMT
+Content-Type: application/json; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+etag: W/"39-4RRCpqdbZ0n2843pdYli5S4/9YI"
+Server: cloudflare
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+cf-cache-status: DYNAMIC
+alt-svc: h3=":443"; ma=86400
+
+{"servicio":"motorix-api","estado":"ok","baseDatos":"ok"}
+
+== Comprobación de solo lectura del asistente (2026-11-29 09:26, hora local) ==
+GET https://motorix-v1ah.onrender.com/api/health -> 200 {"servicio":"motorix-api","estado":"ok","baseDatos":"ok"}
+GET https://motorix-v1ah.onrender.com/api/users sin sesión -> 401 NO_AUTENTICADO
+GET http://motorix-v1ah.onrender.com/api/health (sin cifrar) -> 301 a https
+
+Pendiente: el límite de intentos no se probó contra la dirección pública (cada intento fallido quedaría en
+la bitácora); está cubierto por las pruebas locales.
+
+================ Cliente web publicado y permiso de origen (T096, T097; pasos 6.14 a 6.21) ================
+Fecha: 2026-11-29 | Sitio: https://motorix-web-1dgc.onrender.com
+Rama publicada: despliegue-web, commit e007c93 (43 archivos). Región del Web Service según el panel: Oregon.
+
+== Observado por el usuario ==
+Pantalla de acceso publicada: 0 de 12 peticiones a dominios ajenos (filtro -domain:, captura
+s9-06-sitio-sin-dominios-externos.png). El aviso abre y muestra «Motorix · Versión 2».
+CORS_ORIGIN definida; la salud con cabecera Origin devuelve access-control-allow-origin con el sitio.
+No se inició sesión en el sitio publicado.
+
+== Comprobación de solo lectura del asistente ==
+GET /, /main.dart.js, /aviso-privacidad.html y /robots.txt del sitio -> 200
+main.dart.js: contiene la dirección pública de la API; sin «localhost:3000» ni el dominio de la base
+main.dart.js y aviso-privacidad.html publicados: idénticos a los de la rama despliegue-web
+Aviso publicado: igual al del repositorio (sin contar fines de línea); contiene «Versión 2», noindex y la
+nota de datos ficticios
+robots.txt: «User-agent: *», sin Disallow
+GET http://motorix-web-1dgc.onrender.com/ -> 301 a https
+OPTIONS /api/auth/login con el origen del sitio -> 204, access-control-allow-origin con el sitio,
+métodos con POST y Content-Disposition expuesta
+OPTIONS /api/auth/login con un origen ajeno -> 204 sin cabeceras access-control
+GET /api/health -> 200 {"servicio":"motorix-api","estado":"ok","baseDatos":"ok"}

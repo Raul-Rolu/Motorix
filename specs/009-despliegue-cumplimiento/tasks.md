@@ -232,15 +232,15 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 - [X] T089 [US5] Crear `server/scripts/smoke-readonly.js` con lista cerrada de peticiones y contraseñas leídas de las variables `DEMO_*`
 - [X] T090 [P] [US5] Completar la guía en `specs/009-despliegue-cumplimiento/quickstart.md` con cualquier diferencia real de los tramos 1 a 5 y enlazarla desde `README.md`, declarando que los pagos digitales son simulados y no registran dinero; comprobar que la guía conserva y refleja lo implementado en «Si una migración falla a la mitad», el respaldo y la restauración, y las advertencias sobre la salud 503 en Render y la publicación de una versión posterior de los términos (FR-036, FR-039)
 - [X] T091 [US5] USUARIO: ejecutar los escenarios locales, pasos 6.1 a 6.5, y guardar `docs/evidencias/sprint-9-despliegue/13-escenarios-locales.txt`; si alguno choca con una regla nueva, ajustar la corrida sin editar los guiones ni debilitar producción y anotar la causa (FR-037)
-- [ ] T092 [US5] USUARIO: commit, push, pull request y merge a `main`, comprobando que no viaje ningún `.env` (paso 6.6, `specs/009-despliegue-cumplimiento/quickstart.md`)
-- [ ] T093 [US5] USUARIO: crear `$HOME\motorix-nube.env`, comprobar que `motorix` de la nube está vacía (respaldo) y aplicar las migraciones, pasos 6.7 a 6.9; evidencia `docs/evidencias/sprint-9-despliegue/14-migraciones-nube.txt`
-- [ ] T094 [US5] USUARIO: crear el Web Service y comprobar salud, pasos 6.10 y 6.11; evidencia `docs/evidencias/sprint-9-despliegue/15-api-publica.txt`
-- [ ] T095 [US5] USUARIO: ajustar `TRUST_PROXY`, comprobar que una cabecera falsa no cambia la IP y quitar `LOG_CLIENT_IP`, pasos 6.12 y 6.13; anotar el número en `15-api-publica.txt` sin direcciones IP (FR-012)
-- [ ] T096 [US5] USUARIO: compilar con `powershell -ExecutionPolicy Bypass -File client\tool\build_web.ps1 -ApiUrl <url>` y publicar la rama `despliegue-web`, pasos 6.14 a 6.19
-- [ ] T097 [US5] USUARIO: crear el Static Site y definir `CORS_ORIGIN`, pasos 6.20 y 6.21; anotar las direcciones públicas en `docs/evidencias/sprint-9-despliegue/README.md`
-- [ ] T098 [US5] USUARIO: carga de ensayo con fecha 2026-11-30, paso 6.22; evidencia `docs/evidencias/sprint-9-despliegue/16-carga-ensayo.txt`
-- [ ] T099 [US5] USUARIO: comprobaciones de lectura con conteos y huellas antes y después, pasos 6.23 a 6.25; evidencia `docs/evidencias/sprint-9-despliegue/17-lectura-publica.txt`
-- [ ] T100 [US5] Corregir lo que fallara en T094 a T099 (en `server/`, `client/` o `specs/009-despliegue-cumplimiento/quickstart.md`) con su prueba; el usuario republica y repite T099; si todo pasó, registrar «sin correcciones» en `17-lectura-publica.txt`
+- [X] T092 [US5] USUARIO: commit, push, pull request y merge a `main`, comprobando que no viaje ningún `.env` (paso 6.6, `specs/009-despliegue-cumplimiento/quickstart.md`)
+- [X] T093 [US5] USUARIO: crear `$HOME\motorix-nube.env`, comprobar que `motorix` de la nube está vacía (respaldo) y aplicar las migraciones, pasos 6.7 a 6.9; evidencia `docs/evidencias/sprint-9-despliegue/14-migraciones-nube.txt`
+- [X] T094 [US5] USUARIO: crear el Web Service y comprobar salud, pasos 6.10 y 6.11; evidencia `docs/evidencias/sprint-9-despliegue/15-api-publica.txt`
+- [X] T095 [US5] USUARIO: ajustar `TRUST_PROXY`, comprobar que una cabecera falsa no cambia la IP y quitar `LOG_CLIENT_IP`, pasos 6.12 y 6.13; anotar el número en `15-api-publica.txt` sin direcciones IP (FR-012)
+- [X] T096 [US5] USUARIO: compilar con `powershell -ExecutionPolicy Bypass -File client\tool\build_web.ps1 -ApiUrl <url>` y publicar la rama `despliegue-web`, pasos 6.14 a 6.19
+- [X] T097 [US5] USUARIO: crear el Static Site y definir `CORS_ORIGIN`, pasos 6.20 y 6.21; anotar las direcciones públicas en `docs/evidencias/sprint-9-despliegue/README.md`
+- [X] T098 [US5] USUARIO: carga de ensayo con fecha 2026-11-30, paso 6.22; evidencia `docs/evidencias/sprint-9-despliegue/16-carga-ensayo.txt`
+- [X] T099 [US5] USUARIO: comprobaciones de lectura con conteos y huellas antes y después, pasos 6.23 a 6.25; evidencia `docs/evidencias/sprint-9-despliegue/17-lectura-publica.txt`
+- [X] T100 [US5] Corregir lo que fallara en T094 a T099 (en `server/`, `client/` o `specs/009-despliegue-cumplimiento/quickstart.md`) con su prueba; el usuario republica y repite T099; si todo pasó, registrar «sin correcciones» en `17-lectura-publica.txt`
 
 **Punto de control**: el sistema publicado pasa las comprobaciones.
 
@@ -248,13 +248,13 @@ Las fases siguen el orden por riesgo acordado en el plan: US1 → US2 → **US4 
 
 ## Fase 9: Evidencia, carga final y cierre (tramo 7)
 
-- [ ] T101 [P] Redactar `docs/evidencias/sprint-9-despliegue/deuda-tecnica.md` con riesgo de cada punto: Helmet, pagos simultáneos, pantalla de cambio de contraseña, textos de plantilla de `index.html` y `manifest.json`, cobro digital simulado y su modo de pruebas sin corregir, sesión al recargar y acceso directo por dirección, contadores que se pierden al reiniciar, página del aviso manual, escenarios no ejecutados en la dirección pública, la discrepancia entre `docs/design-system.md` y el tema de la aplicación (D1) y lo desactivado en T075 (FR-040, FR-039)
-- [ ] T102 USUARIO: en el sitio publicado, entrar con `recepcion`, capturar la pantalla de aceptación, pulsar **Rechazar** y capturar el acceso y el aviso, pasos 7.1 y 7.2; guardar en `docs/evidencias/sprint-9-despliegue/capturas/`
-- [ ] T103 USUARIO: confirmar que `motorix` de la nube solo tiene la demostración, exportarla con `database/scripts/backup-data.mjs` a un archivo fuera del repositorio y comprobarlo (**sin exportación correcta no se borra**), recrearla y hacer la **carga final**, pasos 7.3 a 7.5; evidencia sin datos en `docs/evidencias/sprint-9-despliegue/18-carga-final.txt`
-- [ ] T104 USUARIO: repetir las comprobaciones de lectura con las tres cuentas pendientes, paso 7.6; evidencia `docs/evidencias/sprint-9-despliegue/19-lectura-final.txt`
-- [ ] T105 USUARIO: entrar solo como `admin`, aceptar y capturar las secciones sin verificar el cobro digital pendiente, paso 7.7; guardar en `docs/evidencias/sprint-9-despliegue/capturas/`
-- [ ] T106 Revisar `docs/evidencias/sprint-9-despliegue/` y el resto de archivos nuevos en busca de contraseñas, tokens, cadenas de conexión, nombres completos de servidor y direcciones IP, incluidas las capturas (SC-004)
-- [ ] T107 Crear `docs/evidencias/sprint-9-despliegue/criterios-exito.md` con SC-001 a SC-012, su evidencia y estado real (lo no cumplido se declara), y actualizar el índice `README.md` de esa carpeta (FR-038)
+- [X] T101 [P] Redactar `docs/evidencias/sprint-9-despliegue/deuda-tecnica.md` con riesgo de cada punto: Helmet, pagos simultáneos, pantalla de cambio de contraseña, textos de plantilla de `index.html` y `manifest.json`, cobro digital simulado y su modo de pruebas sin corregir, sesión al recargar y acceso directo por dirección, contadores que se pierden al reiniciar, página del aviso manual, escenarios no ejecutados en la dirección pública, la discrepancia entre `docs/design-system.md` y el tema de la aplicación (D1) y lo desactivado en T075 (FR-040, FR-039)
+- [X] T102 USUARIO: en el sitio publicado, entrar con `recepcion`, capturar la pantalla de aceptación, pulsar **Rechazar** y capturar el acceso y el aviso, pasos 7.1 y 7.2; guardar en `docs/evidencias/sprint-9-despliegue/capturas/`
+- [X] T103 USUARIO: confirmar que `motorix` de la nube solo tiene la demostración, exportarla con `database/scripts/backup-data.mjs` a un archivo fuera del repositorio y comprobarlo (**sin exportación correcta no se borra**), recrearla y hacer la **carga final**, pasos 7.3 a 7.5; evidencia sin datos en `docs/evidencias/sprint-9-despliegue/18-carga-final.txt`
+- [X] T104 USUARIO: repetir las comprobaciones de lectura con las tres cuentas pendientes, paso 7.6; evidencia `docs/evidencias/sprint-9-despliegue/19-lectura-final.txt`
+- [X] T105 USUARIO: entrar solo como `admin`, aceptar y capturar las secciones sin verificar el cobro digital pendiente, paso 7.7; guardar en `docs/evidencias/sprint-9-despliegue/capturas/`
+- [X] T106 Revisar `docs/evidencias/sprint-9-despliegue/` y el resto de archivos nuevos en busca de contraseñas, tokens, cadenas de conexión, nombres completos de servidor y direcciones IP, incluidas las capturas (SC-004)
+- [X] T107 Crear `docs/evidencias/sprint-9-despliegue/criterios-exito.md` con SC-001 a SC-012, su evidencia y estado real (lo no cumplido se declara), y actualizar el índice `README.md` de esa carpeta (FR-038)
 - [ ] T108 USUARIO: commit, push y merge de la evidencia, paso 7.9 (`docs/evidencias/sprint-9-despliegue/`)
 - [ ] T109 USUARIO: **lunes 30**, pasos 7.10 a 7.13 en ese orden: tras al menos 20 minutos de inactividad, cronometrar el primer acceso en frío (menos de 2 minutos); repetir las comprobaciones con `--terminos-aceptados=admin`; consultar la salud cada 10 minutos hasta terminar la revisión; y entregar direcciones y contraseñas por un canal privado. Anotar el resultado en `docs/evidencias/sprint-9-despliegue/criterios-exito.md` (SC-001)
 

@@ -168,7 +168,7 @@ Pasos 2.2 a 2.6: use una segunda terminal para el servidor, siempre con `$env:DB
 | 6.9 | `node --env-file="$HOME\motorix-nube.env" database\scripts\apply-migrations.mjs --sin-env` | 23 aplicadas. Antes, en el editor SQL de TiDB, `SELECT @@global.tidb_enable_check_constraint;` debe devolver 1 |
 | 6.10 | Render, **Web Service** gratuito: rama `main`, Root Directory `server`, Build `npm ci --omit=dev`, Start `npm start`, Health Check Path `/api/health`; variables de [configuración](./contracts/configuracion.md) con `TRUST_PROXY=1` y `LOG_CLIENT_IP=true` | Despliegue en vivo; el registro muestra TLS y `-06:00` |
 | 6.11 | `curl.exe -i https://<api>.onrender.com/api/health` | 200 |
-| 6.12 | Abrir health desde su navegador y revisar el registro | La IP resuelta es la suya. Si no, subir `TRUST_PROXY` y repetir |
+| 6.12 | Abrir health desde su navegador y revisar el registro | La IP resuelta es la suya. Si no, subir `TRUST_PROXY` y repetir. En el despliegue del 2026-11-28 el valor correcto fue **3** (con 1 resolvía una IP interna de Render) |
 | 6.13 | `curl.exe -H "X-Forwarded-For: 1.2.3.4" https://<api>.onrender.com/api/health` | La IP resuelta no es `1.2.3.4`. Quitar `LOG_CLIENT_IP` |
 | 6.14 | `powershell -ExecutionPolicy Bypass -File client\tool\build_web.ps1 -ApiUrl https://<api>.onrender.com/api` | Compila y pasa sus comprobaciones |
 | 6.15 | `git worktree add --detach ..\motorix-web` | Carpeta creada |

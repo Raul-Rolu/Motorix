@@ -1,0 +1,95 @@
+MIGRACIONES SOBRE motorix EN LA NUBE (T093, pasos 6.7 a 6.9)
+
+Fecha: 2026-11-28 | main integrado: 43a2ca7 (PR #6) | TiDB Cloud Starter
+Pasos ejecutados por el usuario con el usuario dedicado; su archivo de variables está fuera del
+repositorio. La comparación de esquemas es del asistente y solo lee archivos.
+
+Resultado: motorix estaba vacía (0 tablas, CHECK activados), por lo que no había nada que respaldar.
+Se aplicaron las 23 migraciones (016, 017 y 020 con variante TiDB). Quedaron 22 tablas, 35 llaves
+foráneas y 12 CHECK, con todas las tablas en 0 filas salvo schema_migrations (23).
+
+== 6.8 Antes de migrar (solo lectura) ==
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Servidor: TiDB 8.0.11-TiDB-v8.5.3-serverless
+Cifrado de la conexión: activo (TLSv1.3)
+CHECK activados: sí
+Migraciones registradas: 0
+Tablas: 0 | Llaves foráneas: 0 | CHECK: 0
+
+== 6.9 Migraciones ==
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Migración aplicada: 001_create_users.sql
+Migración aplicada: 002_create_clients.sql
+Migración aplicada: 003_create_vehicles.sql
+Migración aplicada: 004_create_schema_migrations.sql
+Migración aplicada: 005_create_appointments.sql
+Migración aplicada: 006_create_service_orders.sql
+Migración aplicada: 007_create_order_services.sql
+Migración aplicada: 008_create_order_labor.sql
+Migración aplicada: 009_create_order_entries.sql
+Migración aplicada: 010_create_parts.sql
+Migración aplicada: 011_create_inventory_movements.sql
+Migración aplicada: 012_create_maintenance_plans.sql
+Migración aplicada: 013_create_order_parts.sql
+Migración aplicada: 014_create_payments.sql
+Migración aplicada: 015_create_tickets.sql
+Migración aplicada: 016_add_part_prices.sql (variante TiDB)
+Migración aplicada: 017_part_purchase_price_stale.sql (variante TiDB)
+Migración aplicada: 018_notifications_status_changed.sql
+Migración aplicada: 019_create_settings.sql
+Migración aplicada: 020_create_service_types.sql (variante TiDB)
+Migración aplicada: 021_tickets_shop_snapshot.sql
+Migración aplicada: 022_create_audit_log.sql
+Migración aplicada: 023_create_terms.sql
+Aplicadas ahora: 23. Con variante TiDB: 016_add_part_prices.sql, 017_part_purchase_price_stale.sql, 020_create_service_types.sql.
+Migraciones al día.
+
+== Verificación posterior (solo lectura) ==
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Servidor: TiDB 8.0.11-TiDB-v8.5.3-serverless
+Cifrado de la conexión: activo (TLSv1.3)
+CHECK activados: sí
+Migraciones registradas: 23
+Tablas: 22 | Llaves foráneas: 35 | CHECK: 12
+  appointments: 0
+  audit_log: 0
+  client_notices: 0
+  clients: 0
+  inventory_movements: 0
+  maintenance_plans: 0
+  notification_reads: 0
+  order_entries: 0
+  order_labor: 0
+  order_parts: 0
+  order_services: 0
+  parts: 0
+  payments: 0
+  schema_migrations: 23
+  service_orders: 0
+  service_types: 0
+  settings: 0
+  terms_acceptances: 0
+  terms_versions: 0
+  tickets: 0
+  users: 0
+  vehicles: 0
+Informe guardado.
+
+== Comparación del esquema: MySQL local (esquema-local.json) y motorix en TiDB ==
+Migraciones registradas: 23 y 23.
+Diferencias aceptadas: 13
+  - Índice appointments.fk_appointments_client (client_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice audit_log.fk_audit_log_user (user_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice client_notices.fk_client_notices_client (client_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice inventory_movements.fk_mov_part (part_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice maintenance_plans.fk_maint_vehicle (vehicle_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice order_entries.fk_order_entries_order (order_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice order_labor.fk_order_labor_order (order_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice order_parts.fk_op_order (order_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice order_services.fk_order_services_order (order_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice payments.fk_payments_order (order_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice service_orders.fk_orders_mechanic (mechanic_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice service_orders.fk_orders_vehicle (vehicle_id): solo existe en la segunda base; sostiene una llave foránea
+  - Índice vehicles.fk_vehicles_client (client_id): solo existe en la segunda base; sostiene una llave foránea
+Los esquemas son equivalentes.
+Código de salida: 0

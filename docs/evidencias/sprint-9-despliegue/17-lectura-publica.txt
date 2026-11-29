@@ -1,0 +1,94 @@
+COMPROBACIONES DE SOLO LECTURA EN EL SISTEMA PUBLICADO (T099, pasos 6.23 a 6.25)
+
+Fecha: 2026-11-29 | Base: motorix en TiDB | Ejecutadas por el usuario; la comparación de archivos la
+repitió el asistente.
+
+================ 6.23 Antes ================
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Servidor: TiDB 8.0.11-TiDB-v8.5.3-serverless
+Cifrado de la conexión: activo (TLSv1.3)
+CHECK activados: sí
+Migraciones registradas: 23
+Tablas: 22 | Llaves foráneas: 35 | CHECK: 12
+  appointments: 10
+  audit_log: 4
+  client_notices: 0
+  clients: 10
+  inventory_movements: 23
+  maintenance_plans: 6
+  notification_reads: 0
+  order_entries: 14
+  order_labor: 9
+  order_parts: 11
+  order_services: 13
+  parts: 12
+  payments: 13
+  schema_migrations: 23
+  service_orders: 14
+  service_types: 4
+  settings: 7
+  terms_acceptances: 0
+  terms_versions: 1
+  tickets: 2
+  users: 3
+  vehicles: 12
+Huellas calculadas: 22 tablas.
+Informe guardado.
+
+================ 6.24 Comprobaciones públicas (código 0) ================
+API: https://motorix-v1ah.onrender.com/api | Web: https://motorix-web-1dgc.onrender.com
+OK    1. Salud de la API y de la base
+OK    2. Aplicación web publicada y apuntando a la API
+OK    3. Aviso de privacidad público (versión 2)
+OK    4. El cliente web tiene permiso de origen
+OK    5. Un origen ajeno no tiene permiso
+OK    6. Sin sesión no se consultan usuarios
+OK    7. Acceso de las tres cuentas
+OK    8. Términos vigentes por cuenta
+Resultado: 8 de 8 comprobaciones correctas.
+
+================ 6.25 Después ================
+Base: motorix | Servidor: ***.tidbcloud.com | TLS: sí | Desfase horario: -06:00
+Servidor: TiDB 8.0.11-TiDB-v8.5.3-serverless
+Cifrado de la conexión: activo (TLSv1.3)
+CHECK activados: sí
+Migraciones registradas: 23
+Tablas: 22 | Llaves foráneas: 35 | CHECK: 12
+  appointments: 10
+  audit_log: 4
+  client_notices: 0
+  clients: 10
+  inventory_movements: 23
+  maintenance_plans: 6
+  notification_reads: 0
+  order_entries: 14
+  order_labor: 9
+  order_parts: 11
+  order_services: 13
+  parts: 12
+  payments: 13
+  schema_migrations: 23
+  service_orders: 14
+  service_types: 4
+  settings: 7
+  terms_acceptances: 0
+  terms_versions: 1
+  tickets: 2
+  users: 3
+  vehicles: 12
+Huellas calculadas: 22 tablas.
+Informe guardado.
+
+================ Comparación ================
+«git diff --no-index antes.json despues.json»: sin diferencias, código 0 (usuario).
+Los dos informes son idénticos byte a byte (servidor, migraciones, esquema, 191 filas y huella de
+las 22 tablas):
+SHA-256 antes.json:   5e757c0cb8ad9b8dd174cc24f694151cf8c1f7ec343bed7b99a480162d88f8cb
+SHA-256 despues.json: 5e757c0cb8ad9b8dd174cc24f694151cf8c1f7ec343bed7b99a480162d88f8cb
+Las comprobaciones no crearon, borraron ni modificaron registros. Las tres cuentas siguen con los términos
+pendientes (terms_acceptances: 0).
+
+================ Correcciones (T100) ================
+Sin correcciones de código ni de guiones y sin republicar. En T094 a T099 el único ajuste fue de
+configuración en Render, previsto por la guía: TRUST_PROXY pasó de 1 a 3 (15-api-publica.txt), y se anotó
+en el paso 6.12 de la guía.

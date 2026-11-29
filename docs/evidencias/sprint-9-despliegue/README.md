@@ -38,15 +38,18 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 | `11-demo-doble-corrida.txt` | Doble carga de demostración, local y en TiDB | T084, T085 | Verificado el 2026-11-28: segunda carga sin diferencias (22 tablas, 191 filas), rechazo sin escritura y carga completa en TiDB `motorix_test` |
 | `12-suites-finales.txt` | Suites completas finales | T086 | 2026-11-28: 130 de 131 suites en la corrida completa (1678 de 1679); la que falló pasa sola (46 de 46), deuda D3. Flutter 369 |
 | `13-escenarios-locales.txt` | Guiones de escenarios contra `motorix_test` local | T091 | Verificado el 2026-11-28: P1, P2 y P3 (81/81) sin verificaciones fallidas; guion de lectura contra la API local, 3 de 3 (T088) |
-| `14-migraciones-nube.txt` | Migraciones sobre `motorix` en la nube | T093 | Pendiente |
-| `15-api-publica.txt` | Salud pública y ajuste del proxy | T094, T095 | Pendiente |
-| `16-carga-ensayo.txt` | Carga de ensayo | T098 | Pendiente |
-| `17-lectura-publica.txt` | Comprobaciones de solo lectura, con filas y huellas | T099 | Pendiente |
-| `capturas/` | Capturas del sistema publicado | T102, T105 | Pendiente |
-| `18-carga-final.txt` | Respaldo comprobado y carga final, sin datos | T103 | Pendiente |
-| `19-lectura-final.txt` | Comprobaciones de lectura tras la carga final | T104 | Pendiente |
-| `deuda-tecnica.md` | Deuda con su riesgo; pagos digitales simulados | T101 | Pendiente |
-| `criterios-exito.md` | SC-001 a SC-012 con su evidencia y estado real | T107 | Pendiente |
+| `14-migraciones-nube.txt` | Migraciones sobre `motorix` en la nube | T093 | Verificado el 2026-11-28: base vacía antes; 23 migraciones; 22 tablas, 35 llaves foráneas y 12 `CHECK`; esquema equivalente al local |
+| `15-api-publica.txt` | Salud pública, ajuste del proxy, sitio web y permiso de origen | T094 a T097 | Verificado el 2026-11-29: salud 200, `TRUST_PROXY=3`, cabecera falsa sin efecto y registro de IP retirado; sitio publicado y origen autorizado |
+| `s9-06-sitio-sin-dominios-externos.png` | Pantalla de acceso publicada, filtrada por dominios ajenos | T097 | Capturada por el usuario el 2026-11-29: 0 de 12 peticiones |
+| `16-carga-ensayo.txt` | Carga de ensayo | T098 | Verificado el 2026-11-29: carga completa en `motorix` de la nube, términos versión 2 sin aceptaciones |
+| `17-lectura-publica.txt` | Comprobaciones de solo lectura, con filas y huellas | T099 | Verificado el 2026-11-29: 8 de 8; filas y huellas de las 22 tablas idénticas antes y después; sin correcciones (T100) |
+| `capturas/` | Capturas del sistema publicado | T102, T105 | 18 capturas revisadas el 2026-11-29: términos pendientes y acceso (01 a 03), secciones de `admin` (04 a 17) y vista imprimible de un ticket (18) |
+| `18-carga-final.txt` | Respaldo comprobado y carga final, sin datos | T103 | Verificado el 2026-11-29: respaldo de 168 filas comprobado, 23 migraciones y carga final completa |
+| `19-lectura-final.txt` | Comprobaciones de lectura tras la carga final | T104 | Verificado el 2026-11-29: 8 de 8; filas y huellas idénticas antes y después |
+| `20-migraciones-local.txt` | Migraciones en base local nueva y segunda corrida | SC-002 | Verificado el 2026-11-29: 23 aplicadas y después 0 |
+| `21-suite-final.txt` | Suite completa del servidor al cierre | SC-009 | Verificado el 2026-11-29: 133 de 133 suites y 1700 de 1700 pruebas |
+| `deuda-tecnica.md` | Deuda con su riesgo; pagos digitales simulados | T101 | Redactado el 2026-11-29: deuda con su riesgo, defectos vistos y lo no comprobado; pagos simulados declarados |
+| `criterios-exito.md` | SC-001 a SC-012 con su evidencia y estado real | T107 | Estado al 2026-11-29: 6 cumplidos (uno con salvedad y otro solo en local), 3 en parte, 2 pendientes y 1 no cumplido; incluye la revisión de secretos (T106) |
 
 ## Compuertas
 
@@ -56,7 +59,10 @@ Estado: **Pendiente** hasta que el archivo exista y su verificación haya pasado
 
 ## Direcciones públicas
 
-Se anotan al publicar (T097). Pendiente.
+| Parte | Dirección |
+|---|---|
+| API | <https://motorix-v1ah.onrender.com/api> (publicada y comprobada el 2026-11-29) |
+| Cliente web | <https://motorix-web-1dgc.onrender.com> (publicado y comprobado el 2026-11-29) |
 
 ## Avance de la preparación
 
